@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AvisoActualizacion } from '@/components/actualizaciones';
 import { AnimalRow } from '@/components/animal-row';
 import { GradientBackground } from '@/components/gradient';
 import { Aparecer, Button, Card, EmptyState, Grid, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
@@ -198,6 +199,7 @@ export default function InicioScreen() {
       </View>
 
       <View style={{ padding: Spacing.lg, gap: Spacing.lg }}>
+        <AvisoActualizacion />
         {respaldoAtrasado && (hato?.total ?? 0) > 0 && (
           <Aparecer index={1}>
             <Card

@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AjustesActualizaciones } from '@/components/actualizaciones';
 import { AjustesNotificaciones } from '@/components/ajustes-notificaciones';
 import { GradientBackground } from '@/components/gradient';
 import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
@@ -197,6 +198,9 @@ export default function MasScreen() {
         </Aparecer>
         <Aparecer index={6}>
           <AjustesNotificaciones />
+        </Aparecer>
+        <Aparecer index={6}>
+          <AjustesActualizaciones />
         </Aparecer>
 
         <Aparecer index={7}>
