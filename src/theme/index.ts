@@ -55,7 +55,7 @@ export type ThemeColors = typeof light;
  * Color de identidad de cada módulo. `color` es apto para texto blanco encima (contraste ≥ 4.5:1)
  * y para íconos sobre `soft`.
  */
-export type Modulo = 'animales' | 'leche' | 'sanidad' | 'reproduccion' | 'pesajes' | 'movimientos' | 'finanzas';
+export type Modulo = 'animales' | 'leche' | 'sanidad' | 'reproduccion' | 'pesajes' | 'movimientos' | 'finanzas' | 'potreros' | 'insumos';
 
 const modulosLight: Record<Modulo, { color: string; soft: string }> = {
   animales: { color: '#0F766E', soft: '#CCFBF1' },
@@ -65,6 +65,8 @@ const modulosLight: Record<Modulo, { color: string; soft: string }> = {
   pesajes: { color: '#C2410C', soft: '#FFEDD5' },
   movimientos: { color: '#6D28D9', soft: '#EDE9FE' },
   finanzas: { color: '#15803D', soft: '#DCFCE7' },
+  potreros: { color: '#4D7C0F', soft: '#ECFCCB' },
+  insumos: { color: '#0E7490', soft: '#CFFAFE' },
 };
 
 const modulosDark: typeof modulosLight = {
@@ -75,6 +77,8 @@ const modulosDark: typeof modulosLight = {
   pesajes: { color: '#FB923C', soft: '#431407' },
   movimientos: { color: '#A78BFA', soft: '#2E1065' },
   finanzas: { color: '#4ADE80', soft: '#052E16' },
+  potreros: { color: '#A3E635', soft: '#1A2E05' },
+  insumos: { color: '#22D3EE', soft: '#083344' },
 };
 
 export const Fonts = {

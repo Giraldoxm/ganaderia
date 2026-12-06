@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimalMultiPicker } from '@/components/animal-multi-picker';
+import { cantidadConsumo, ConsumoInsumo, type ConsumoElegido } from '@/components/consumo-insumo';
 import { DateField } from '@/components/date-field';
 import { NumberStepper } from '@/components/number-stepper';
 import { Button, ChipGroup, Field, Input, Text } from '@/components/ui';
@@ -46,6 +47,7 @@ export default function RegistrarSanidadScreen() {
   const [retiroCarne, setRetiroCarne] = useState(0);
   const [proxima, setProxima] = useState<string | null>(null);
   const [notas, setNotas] = useState('');
+  const [consumo, setConsumo] = useState<ConsumoElegido>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -90,6 +92,8 @@ export default function RegistrarSanidadScreen() {
   const guardar = async () => {
     if (!producto.trim()) return setError('Escribe o elige el producto');
     if (animales.length === 0) return setError('Selecciona al menos un animal');
+    const cantidadUsada = cantidadConsumo(consumo);
+    if (consumo && cantidadUsada === null) return setError('Escribe la cantidad usada del inventario');
     setSaving(true);
     try {
       await crearEvento(
@@ -106,7 +110,8 @@ export default function RegistrarSanidadScreen() {
           notas,
         },
         animales,
-        params.desde
+        params.desde,
+        consumo && cantidadUsada ? { insumo_id: consumo.insumo.id, cantidad: cantidadUsada } : null
       );
       router.back();
     } finally {
@@ -157,9 +162,25 @@ export default function RegistrarSanidadScreen() {
             onChange={(ids) => {
               setAnimales(ids);
               setError(null);
+              // Vacuna por dosis: una por animal
+              if (consumo?.insumo.unidad === 'dosis' && ids.length) setConsumo({ ...consumo, cantidad: String(ids.length) });
             }}
           />
         </Field>
+
+        <ConsumoInsumo
+          categorias={['vacuna', 'medicamento', 'otro']}
+          value={consumo}
+          onChange={(c) => {
+            setConsumo(c);
+            setError(null);
+            if (c && !producto.trim()) elegirProducto(c.insumo.nombre);
+          }}
+          nombreSugerido={producto}
+          // Vacunas por dosis: una por animal
+          cantidadPara={(i) => (i.unidad === 'dosis' ? animales.length || undefined : undefined)}
+          hint="Opcional. Se descuenta del inventario de Insumos."
+        />
 
         <Field label="Fecha de aplicación">
           <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />

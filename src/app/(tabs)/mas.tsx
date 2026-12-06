@@ -13,7 +13,18 @@ import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@
 import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
 import { Fonts, Radius, Spacing, useTheme, type Modulo } from '@/theme';
 
-type Ruta = '/leche' | '/sanidad' | '/reproduccion' | '/respaldo' | '/pesajes' | '/movimientos' | '/finanzas' | '/tablero' | '/reportes';
+type Ruta =
+  | '/leche'
+  | '/sanidad'
+  | '/reproduccion'
+  | '/respaldo'
+  | '/pesajes'
+  | '/movimientos'
+  | '/finanzas'
+  | '/tablero'
+  | '/reportes'
+  | '/potreros'
+  | '/insumos';
 
 function Opcion({
   icon,
@@ -178,8 +189,9 @@ export default function MasScreen() {
               title="Movimientos"
               subtitle="Ventas, compras, muertes y traslados"
               href="/movimientos"
-              ultima
             />
+            <Opcion icon="map" modulo="potreros" title="Potreros" subtitle="Rotación, descanso, carga y labores" href="/potreros" />
+            <Opcion icon="cube" modulo="insumos" title="Insumos" subtitle="Vacunas, medicamentos, sal, concentrado y pajillas" href="/insumos" ultima />
           </Card>
         </Aparecer>
 
@@ -201,16 +213,6 @@ export default function MasScreen() {
         </Aparecer>
         <Aparecer index={6}>
           <AjustesActualizaciones />
-        </Aparecer>
-
-        <Aparecer index={7}>
-          <SectionHeader title="Próximamente" />
-        </Aparecer>
-        <Aparecer index={7}>
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Opcion icon="map" title="Potreros" subtitle="Rotación y ocupación" />
-            <Opcion icon="cube" title="Insumos" subtitle="Inventario de vacunas, sal, concentrado" ultima />
-          </Card>
         </Aparecer>
 
         <Text variant="caption" muted style={{ textAlign: 'center', marginTop: Spacing.sm }}>

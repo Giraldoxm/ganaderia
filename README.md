@@ -31,7 +31,7 @@ Para obtener un `.apk` instalable directamente, configura el perfil `preview` en
 npm test
 ```
 
-Prueban la lógica de la base de datos (animales, leche, sanidad, reproducción, pesajes, movimientos, fotos, copia de seguridad, finanzas y recordatorios) contra un SQLite real en Node. Están en `tests/`.
+Prueban la lógica de la base de datos (animales, leche, sanidad, reproducción, pesajes, movimientos, potreros, insumos, fotos, copia de seguridad, finanzas y recordatorios) contra un SQLite real en Node. Están en `tests/`.
 
 ## Estructura
 
@@ -45,6 +45,8 @@ src/
     reproduccion.tsx, reproduccion/  Estado reproductivo del hato y registro de eventos
     pesajes.tsx, pesajes/  Pesos del hato y registro de pesajes
     movimientos.tsx, movimientos/  Ventas, compras, muertes y traslados
+    potreros.tsx, potreros/  Rotación, ficha del potrero y labores
+    insumos.tsx, insumos/    Inventario, compras, usos, conteos y vencimientos
     respaldo.tsx           Copia de seguridad
   components/     Componentes de UI reutilizables
   db/             Migraciones y consultas SQLite
@@ -85,5 +87,6 @@ Para cambiar el esquema, agrega una migración nueva al final de `src/db/migrati
 - [x] Recordatorios: una notificación diaria con partos, secado, palpaciones, celos, dosis y fin de retiros (sin señal)
 - [x] Reportes PDF: informe mensual, inventario, registro sanitario y hoja de vida (con foto); se comparten por WhatsApp/correo
 - [x] Tablero de decisiones: metas con semáforo, últimos 30 días vs. anteriores, vacas para revisar (descarte) y mejores vacas
-- [ ] Potreros e insumos
+- [x] Potreros: ficha (área, pasto, metas de descanso y ocupación), estado de rotación calculado con los traslados, carga animal (UGG/ha), labores con gasto automático en Finanzas, alertas y recordatorios para sacar el ganado y de potrero listo
+- [x] Insumos: inventario de vacunas, medicamentos, alimento, sal, fertilizantes y pajillas; compras con gasto automático en Finanzas, usos y conteos; lotes con vencimiento (se gasta primero lo que vence antes); se descuentan solos al registrar sanidad o una inseminación; alertas de stock bajo y de vencimiento
 - [ ] Sincronización multiusuario (Supabase)

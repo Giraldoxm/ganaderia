@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { crearAnimal, type Animal, type AnimalInput } from '@/db/animales';
+import { nombreCanonico } from '@/db/potreros';
 import type { TipoMovimiento } from '@/lib/movimientos';
 
 const now = () => new Date().toISOString();
@@ -149,8 +150,9 @@ export async function registrarTraslado(
 ) {
   const lote = randomUUID();
   const ts = now();
-  const destino = t.destino.trim();
   await db.withExclusiveTransactionAsync(async (txn) => {
+    // Si el potrero tiene ficha, usar su nombre tal como está escrito allí.
+    const destino = await nombreCanonico(txn, t.destino);
     for (const id of t.animal_ids) {
       const a = await txn.getFirstAsync<{ potrero: string | null }>('SELECT potrero FROM animales WHERE id = ?', id);
       await insertar(
@@ -320,16 +322,26 @@ export async function resumenAnio(db: SQLiteDatabase, anio: number): Promise<Res
   };
 }
 
-/** Potreros usados (en animales y traslados), para sugerirlos. */
+/** Potreros para sugerir: primero los que tienen ficha, luego los más usados en animales y traslados. */
 export async function potrerosConocidos(db: SQLiteDatabase) {
-  const rows = await db.getAllAsync<{ potrero: string }>(
-    `SELECT potrero FROM (
-       SELECT potrero FROM animales WHERE deleted_at IS NULL AND potrero IS NOT NULL
-       UNION ALL
-       SELECT potrero_destino FROM movimientos WHERE deleted_at IS NULL AND potrero_destino IS NOT NULL
-     ) GROUP BY potrero ORDER BY COUNT(*) DESC LIMIT 12`
-  );
-  return rows.map((r) => r.potrero);
+  const [registrados, usados] = await Promise.all([
+    db.getAllAsync<{ nombre: string }>('SELECT nombre FROM potreros WHERE deleted_at IS NULL ORDER BY nombre COLLATE NOCASE'),
+    db.getAllAsync<{ potrero: string }>(
+      `SELECT MIN(potrero) AS potrero FROM (
+         SELECT TRIM(potrero) AS potrero FROM animales WHERE deleted_at IS NULL AND potrero IS NOT NULL AND TRIM(potrero) <> ''
+         UNION ALL
+         SELECT TRIM(potrero_destino) FROM movimientos WHERE deleted_at IS NULL AND potrero_destino IS NOT NULL
+       ) GROUP BY LOWER(potrero) ORDER BY COUNT(*) DESC LIMIT 12`
+    ),
+  ]);
+  const vistos = new Set<string>();
+  const res: string[] = [];
+  for (const n of [...registrados.map((r) => r.nombre), ...usados.map((r) => r.potrero)]) {
+    if (vistos.has(n.toLowerCase())) continue;
+    vistos.add(n.toLowerCase());
+    res.push(n);
+  }
+  return res;
 }
 
 /** Compradores/vendedores usados antes. */

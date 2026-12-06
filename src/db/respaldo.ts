@@ -25,6 +25,10 @@ export const TABLAS = [
   'fotos',
   'finanzas',
   'precios_leche',
+  'potreros',
+  'potrero_labores',
+  'insumos',
+  'insumo_movimientos',
 ] as const;
 export type Tabla = (typeof TABLAS)[number];
 
@@ -90,6 +94,8 @@ export function contarRespaldo(r: Respaldo) {
     movimientos: activos('movimientos'),
     fotos: activos('fotos'),
     finanzas: activos('finanzas'),
+    potreros: activos('potreros'),
+    insumos: activos('insumos'),
   };
 }
 
@@ -105,6 +111,8 @@ export async function contarDatos(db: SQLiteDatabase) {
     movimientos: await n('movimientos'),
     fotos: await n('fotos'),
     finanzas: await n('finanzas'),
+    potreros: await n('potreros'),
+    insumos: await n('insumos'),
   };
 }
 

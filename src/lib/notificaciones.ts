@@ -2,6 +2,8 @@ import * as Notifications from 'expo-notifications';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 
+import { listarInsumos } from '@/db/insumos';
+import { listarPotreros } from '@/db/potreros';
 import { estadoHato } from '@/db/reproduccion';
 import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
 import { proximasDosis, retirosVigentes } from '@/db/sanidad';
@@ -84,13 +86,15 @@ export async function reprogramarRecordatorios(db: SQLiteDatabase) {
     return 0;
   }
 
-  const [hato, dosis, retiros, finca] = await Promise.all([
+  const [hato, dosis, retiros, potreros, insumos, finca] = await Promise.all([
     estadoHato(db),
     proximasDosis(db, DIAS_AGENDA),
     retirosVigentes(db),
+    listarPotreros(db),
+    listarInsumos(db),
     getConfig(db, CONFIG_NOMBRE_FINCA),
   ]);
-  const agenda = construirAgenda({ hato, dosis, retiros }, today(), DIAS_AGENDA);
+  const agenda = construirAgenda({ hato, dosis, retiros, potreros, insumos }, today(), DIAS_AGENDA);
   const firma = JSON.stringify([pref.hora, finca, agenda]);
   if (firma === ultimaFirma) return agenda.length;
 

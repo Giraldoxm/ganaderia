@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +9,7 @@ import { BotonesAgregarFoto, MiniaturasFotos, type FotoItem } from '@/components
 import { Button, ChipGroup, Field, Input } from '@/components/ui';
 import type { AnimalInput } from '@/db/animales';
 import type { Foto } from '@/db/fotos';
+import { potrerosConocidos } from '@/db/movimientos';
 import {
   CATEGORIAS,
   ESTADOS,
@@ -52,7 +54,13 @@ export function AnimalForm({
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const db = useSQLiteContext();
   const [data, setData] = useState<AnimalInput>(initial);
+  const [potreros, setPotreros] = useState<string[]>([]);
+
+  useEffect(() => {
+    potrerosConocidos(db).then(setPotreros);
+  }, [db]);
   const [areteError, setAreteError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Fotos: las existentes (al editar) + las nuevas (ya guardadas en disco, pendientes de asociar).
@@ -210,6 +218,15 @@ export function AnimalForm({
         </Field>
 
         <Field label="Potrero">
+          {potreros.length > 0 && (
+            <ChipGroup<string>
+              value={potreros.includes(data.potrero ?? '') ? data.potrero : null}
+              onChange={(p) => set('potrero', p ?? '')}
+              allowNone
+              scroll
+              options={potreros.map((p) => ({ value: p, label: p }))}
+            />
+          )}
           <Input
             value={data.potrero ?? ''}
             onChangeText={(t) => set('potrero', t)}

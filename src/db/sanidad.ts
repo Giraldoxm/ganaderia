@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { anularConsumos, consumirInsumo, type ConsumoInput } from '@/db/insumos';
 import { addDays, today, type TipoSanidad } from '@/lib/domain';
 
 /**
@@ -40,7 +41,9 @@ export async function crearEvento(
   input: EventoInput,
   animalIds: string[],
   /** Si este evento es la "próxima dosis" de otro, se marca aquel como atendido. */
-  atiendeEventoId?: string
+  atiendeEventoId?: string,
+  /** Producto del inventario que se gastó (se descuenta en la misma transacción). */
+  consumo?: ConsumoInput | null
 ) {
   const id = randomUUID();
   const ts = now();
@@ -81,6 +84,7 @@ export async function crearEvento(
         atiendeEventoId
       );
     }
+    if (consumo) await consumirInsumo(txn, { ...consumo, fecha: input.fecha, origen: 'sanidad', origen_id: id });
   });
   return id;
 }
@@ -95,6 +99,7 @@ export async function eliminarEvento(db: SQLiteDatabase, id: string) {
       ts,
       id
     );
+    await anularConsumos(txn, 'sanidad', id);
   });
 }
 

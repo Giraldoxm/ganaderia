@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimalPicker } from '@/components/animal-picker';
+import { ConsumoInsumo, type ConsumoElegido } from '@/components/consumo-insumo';
 import { DateField } from '@/components/date-field';
 import { NumberStepper } from '@/components/number-stepper';
 import { Button, Card, ChipGroup, Field, Input, Text } from '@/components/ui';
@@ -30,6 +31,7 @@ export default function RegistrarReproduccionScreen() {
   // Servicio
   const [metodo, setMetodo] = useState<'monta' | 'ia'>('monta');
   const [toro, setToro] = useState('');
+  const [pajilla, setPajilla] = useState<ConsumoElegido>(null);
   // Palpación
   const [palpacion, setPalpacion] = useState<'prenada' | 'vacia'>('prenada');
   const [mesesGestacion, setMesesGestacion] = useState(0);
@@ -85,7 +87,8 @@ export default function RegistrarReproduccionScreen() {
         },
         tipo === 'parto' && partoResultado === 'vivo'
           ? { arete: criaArete.trim(), nombre: criaNombre.trim() || null, sexo: criaSexo, peso_kg: pesoCria }
-          : undefined
+          : undefined,
+        tipo === 'servicio' && metodo === 'ia' && pajilla ? { insumo_id: pajilla.insumo.id, cantidad: 1 } : null
       );
       router.back();
     } catch (e) {
@@ -154,6 +157,20 @@ export default function RegistrarReproduccionScreen() {
                 placeholder={metodo === 'ia' ? 'Código de la pajilla' : 'Nombre o arete del toro'}
               />
             </Field>
+            {metodo === 'ia' && (
+              <ConsumoInsumo
+                categorias={['semen']}
+                value={pajilla}
+                onChange={(c) => {
+                  setPajilla(c);
+                  if (c) setToro(c.insumo.nombre);
+                }}
+                nombreSugerido={toro}
+                cantidadPara={() => 1}
+                fija
+                hint="Opcional. Descuenta 1 pajilla del termo."
+              />
+            )}
             <Card style={{ flexDirection: 'row', gap: Spacing.md, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
               <Ionicons name="calendar" size={20} color={colors.primary} />
               <Text variant="label" style={{ flex: 1 }}>

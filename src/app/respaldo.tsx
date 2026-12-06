@@ -30,7 +30,7 @@ import { Radius, Spacing, useTheme } from '@/theme';
 type Conteo = Awaited<ReturnType<typeof contarDatos>>;
 
 const describirConteo = (c: Conteo) =>
-  `${c.animales} animales · ${c.ordenos} registros de leche · ${c.sanidad} de sanidad · ${c.reproduccion} de reproducción · ${c.pesajes} pesajes · ${c.movimientos} movimientos · ${c.fotos} fotos · ${c.finanzas} registros de finanzas`;
+  `${c.animales} animales · ${c.ordenos} registros de leche · ${c.sanidad} de sanidad · ${c.reproduccion} de reproducción · ${c.pesajes} pesajes · ${c.movimientos} movimientos · ${c.fotos} fotos · ${c.finanzas} registros de finanzas · ${c.potreros} potreros · ${c.insumos} insumos`;
 
 export default function RespaldoScreen() {
   const db = useSQLiteContext();

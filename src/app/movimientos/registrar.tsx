@@ -31,7 +31,14 @@ import { formatKg } from '@/lib/pesajes';
 import { Fonts, Radius, Spacing, TouchMin, useTheme } from '@/theme';
 
 export default function RegistrarMovimientoScreen() {
-  const params = useLocalSearchParams<{ tipo?: TipoMovimiento; animalId?: string }>();
+  const params = useLocalSearchParams<{
+    tipo?: TipoMovimiento;
+    animalId?: string;
+    /** Traslado: varios animales separados por coma. */
+    animalIds?: string;
+    /** Traslado: potrero de destino. */
+    destino?: string;
+  }>();
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -49,12 +56,14 @@ export default function RegistrarMovimientoScreen() {
   const [activos, setActivos] = useState<Animal[]>([]);
 
   // Venta / traslado
-  const [ids, setIds] = useState<string[]>(params.animalId ? [params.animalId] : []);
+  const [ids, setIds] = useState<string[]>(
+    params.animalIds ? params.animalIds.split(',').filter(Boolean) : params.animalId ? [params.animalId] : []
+  );
   const [pesos, setPesos] = useState<Record<string, string>>({});
   const [modo, setModo] = useState<ModoPrecio>('kilo');
   const [valor, setValor] = useState('');
   const [contraparte, setContraparte] = useState('');
-  const [destino, setDestino] = useState('');
+  const [destino, setDestino] = useState(params.destino ?? '');
 
   // Muerte
   const [muertoId, setMuertoId] = useState<string | null>(params.animalId ?? null);
