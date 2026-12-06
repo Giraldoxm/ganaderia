@@ -54,7 +54,7 @@ export function AjustesNotificaciones() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.lg }}>
         <IconBadge name="notifications" color={modulos.reproduccion.color} background={modulos.reproduccion.soft} />
         <View style={{ flex: 1 }}>
-          <Text variant="label" style={{ fontSize: 16 }}>
+          <Text variant="label">
             Recordatorios diarios
           </Text>
           <Text variant="caption" muted>

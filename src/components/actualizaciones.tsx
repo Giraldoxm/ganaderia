@@ -54,7 +54,7 @@ export function AjustesActualizaciones() {
     <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.lg }}>
       <IconBadge name="cloud-download" color={modulos.leche.color} background={modulos.leche.soft} />
       <View style={{ flex: 1 }}>
-        <Text variant="label" style={{ fontSize: 16 }}>
+        <Text variant="label">
           Actualizaciones
         </Text>
         <Text variant="caption" muted>

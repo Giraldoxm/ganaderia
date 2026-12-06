@@ -211,15 +211,13 @@ export default function MasScreen() {
           </Card>
         </Aparecer>
 
-        <Aparecer index={6}>
-          <SectionHeader title="Notificaciones" />
-        </Aparecer>
-        <Aparecer index={6}>
-          <AjustesNotificaciones />
-        </Aparecer>
-        <Aparecer index={6}>
-          <AjustesActualizaciones />
-        </Aparecer>
+        {/* Sin animación de entrada: estas tarjetas cambian de alto al cargar y, si se animan
+            mientras crecen, en Android pueden quedar montadas sobre la siguiente. */}
+        <SectionHeader title="Recordatorios" />
+        <AjustesNotificaciones />
+
+        <SectionHeader title="Versión de la app" />
+        <AjustesActualizaciones />
 
         <Text variant="caption" muted style={{ textAlign: 'center', marginTop: Spacing.sm }}>
           Ganadería · versión {Constants.expoConfig?.version ?? '1.0.0'}
