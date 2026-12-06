@@ -101,7 +101,7 @@ export function MiniaturasFotos({
                 paddingHorizontal: 6,
                 paddingVertical: 2,
               }}>
-              <Text variant="caption" color="#fff" style={{ fontSize: 11 }}>
+              <Text variant="caption" color="#fff" style={{ fontSize: 13 }}>
                 Principal
               </Text>
             </View>

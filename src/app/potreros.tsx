@@ -83,9 +83,9 @@ export default function PotrerosScreen() {
               <Cifra label="Listos para entrar" valor={String(listos)} sub="descanso cumplido" />
               <Cifra label="Área registrada" valor={area ? formatHa(area) : '—'} />
               <Cifra
-                label="Carga animal"
+                label="Carga por hectárea"
                 valor={area ? formatUgg(uggConArea / area) : '—'}
-                sub={area ? 'UGG por hectárea' : 'falta el área'}
+                sub={area ? 'animales adultos por ha' : 'falta el área'}
               />
             </Grid>
           </Aparecer>
@@ -101,7 +101,7 @@ export default function PotrerosScreen() {
             ))}
           </View>
           <Text variant="caption" muted style={{ textAlign: 'center' }}>
-            La ocupación y el descanso se calculan con los traslados en Movimientos.
+            La ocupación y el descanso se calculan con los traslados en Movimientos. La carga cuenta cada 450 kg de animal como un adulto (UGG): un ternero cuenta menos y un toro, más.
           </Text>
         </>
       )}

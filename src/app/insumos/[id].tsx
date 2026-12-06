@@ -239,6 +239,12 @@ function MovFila({
         {suma ? '+' : '−'}
         {formatCantidad(Math.abs(m.cantidad), unidad)}
       </Text>
+      {/* Qué pasa al tocar: se ve, no hay que adivinarlo */}
+      {m.origen === 'manual' ? (
+        <Ionicons name="trash-outline" size={22} color={colors.danger} accessibilityLabel="Eliminar" />
+      ) : m.origen === 'sanidad' ? (
+        <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+      ) : null}
     </Pressable>
   );
 }

@@ -12,13 +12,13 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { PreferenciasProvider } from '@/components/preferencias';
 import { migrate } from '@/db/migrations';
-import { Fonts, useTheme } from '@/theme';
+import { Fonts, useEscala, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const { colors, isDark } = useTheme();
   const [fontsLoaded] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -33,6 +33,18 @@ export default function RootLayout() {
 
   if (!fontsLoaded) return null;
 
+  return (
+    <SQLiteProvider databaseName="ganaderia.db" onInit={migrate}>
+      <PreferenciasProvider>
+        <Navegacion />
+      </PreferenciasProvider>
+    </SQLiteProvider>
+  );
+}
+
+function Navegacion() {
+  const { colors, isDark } = useTheme();
+  const escala = useEscala();
   const base = isDark ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -47,49 +59,47 @@ export default function RootLayout() {
   };
 
   return (
-    <SQLiteProvider databaseName="ganaderia.db" onInit={migrate}>
-      <ThemeProvider value={navTheme}>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.background },
-            headerShadowVisible: false,
-            headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: Fonts.bold, fontSize: 18 },
-            contentStyle: { backgroundColor: colors.background },
-          }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="animal/nuevo" options={{ title: 'Nuevo animal' }} />
-          <Stack.Screen name="animal/[id]" options={{ title: '' }} />
-          <Stack.Screen name="animal/editar/[id]" options={{ title: 'Editar animal' }} />
-          <Stack.Screen name="leche" options={{ title: 'Leche' }} />
-          <Stack.Screen name="leche/registrar" options={{ title: 'Registrar ordeño' }} />
-          <Stack.Screen name="sanidad" options={{ title: 'Sanidad' }} />
-          <Stack.Screen name="sanidad/registrar" options={{ title: 'Registrar sanidad' }} />
-          <Stack.Screen name="sanidad/[id]" options={{ title: '' }} />
-          <Stack.Screen name="reproduccion" options={{ title: 'Reproducción' }} />
-          <Stack.Screen name="pesajes" options={{ title: 'Pesajes' }} />
-          <Stack.Screen name="pesajes/registrar" options={{ title: 'Registrar pesaje' }} />
-          <Stack.Screen name="movimientos" options={{ title: 'Movimientos' }} />
-          <Stack.Screen name="movimientos/registrar" options={{ title: 'Registrar movimiento' }} />
-          <Stack.Screen name="movimientos/[lote]" options={{ title: '' }} />
-          <Stack.Screen name="finanzas" options={{ title: 'Finanzas' }} />
-          <Stack.Screen name="finanzas/registrar" options={{ title: 'Registro' }} />
-          <Stack.Screen name="finanzas/precio-leche" options={{ title: 'Precio de la leche' }} />
-          <Stack.Screen name="tablero" options={{ title: 'Tablero de decisiones' }} />
-          <Stack.Screen name="reportes" options={{ title: 'Reportes PDF' }} />
-          <Stack.Screen name="respaldo" options={{ title: 'Copia de seguridad' }} />
-          <Stack.Screen name="reproduccion/registrar" options={{ title: 'Registrar evento' }} />
-          <Stack.Screen name="potreros" options={{ title: 'Potreros' }} />
-          <Stack.Screen name="potreros/[id]" options={{ title: '' }} />
-          <Stack.Screen name="potreros/editar" options={{ title: 'Potrero' }} />
-          <Stack.Screen name="potreros/labor" options={{ title: 'Labor' }} />
-          <Stack.Screen name="insumos" options={{ title: 'Insumos' }} />
-          <Stack.Screen name="insumos/[id]" options={{ title: '' }} />
-          <Stack.Screen name="insumos/editar" options={{ title: 'Insumo' }} />
-          <Stack.Screen name="insumos/movimiento" options={{ title: '' }} />
-        </Stack>
-      </ThemeProvider>
-    </SQLiteProvider>
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: Fonts.bold, fontSize: Math.round(20 * escala) },
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="animal/nuevo" options={{ title: 'Nuevo animal' }} />
+        <Stack.Screen name="animal/[id]" options={{ title: '' }} />
+        <Stack.Screen name="animal/editar/[id]" options={{ title: 'Editar animal' }} />
+        <Stack.Screen name="leche" options={{ title: 'Leche' }} />
+        <Stack.Screen name="leche/registrar" options={{ title: 'Registrar ordeño' }} />
+        <Stack.Screen name="sanidad" options={{ title: 'Sanidad' }} />
+        <Stack.Screen name="sanidad/registrar" options={{ title: 'Registrar sanidad' }} />
+        <Stack.Screen name="sanidad/[id]" options={{ title: '' }} />
+        <Stack.Screen name="reproduccion" options={{ title: 'Reproducción' }} />
+        <Stack.Screen name="pesajes" options={{ title: 'Pesajes' }} />
+        <Stack.Screen name="pesajes/registrar" options={{ title: 'Registrar pesaje' }} />
+        <Stack.Screen name="movimientos" options={{ title: 'Movimientos' }} />
+        <Stack.Screen name="movimientos/registrar" options={{ title: 'Registrar movimiento' }} />
+        <Stack.Screen name="movimientos/[lote]" options={{ title: '' }} />
+        <Stack.Screen name="finanzas" options={{ title: 'Finanzas' }} />
+        <Stack.Screen name="finanzas/registrar" options={{ title: 'Registro' }} />
+        <Stack.Screen name="finanzas/precio-leche" options={{ title: 'Precio de la leche' }} />
+        <Stack.Screen name="tablero" options={{ title: 'Tablero de decisiones' }} />
+        <Stack.Screen name="reportes" options={{ title: 'Reportes PDF' }} />
+        <Stack.Screen name="respaldo" options={{ title: 'Copia de seguridad' }} />
+        <Stack.Screen name="reproduccion/registrar" options={{ title: 'Registrar evento' }} />
+        <Stack.Screen name="potreros" options={{ title: 'Potreros' }} />
+        <Stack.Screen name="potreros/[id]" options={{ title: '' }} />
+        <Stack.Screen name="potreros/editar" options={{ title: 'Potrero' }} />
+        <Stack.Screen name="potreros/labor" options={{ title: 'Labor' }} />
+        <Stack.Screen name="insumos" options={{ title: 'Insumos' }} />
+        <Stack.Screen name="insumos/[id]" options={{ title: '' }} />
+        <Stack.Screen name="insumos/editar" options={{ title: 'Insumo' }} />
+        <Stack.Screen name="insumos/movimiento" options={{ title: '' }} />
+      </Stack>
+    </ThemeProvider>
   );
 }

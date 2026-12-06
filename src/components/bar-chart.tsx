@@ -77,7 +77,7 @@ export function BarChart({
         {data.map((d, i) => (
           <View key={d.key} style={{ flex: 1, alignItems: 'center', overflow: 'visible' }}>
             {labelIdx.has(i) && (
-              <Text variant="caption" muted numberOfLines={1} style={{ fontSize: 11, width: 60, textAlign: 'center' }}>
+              <Text variant="caption" muted numberOfLines={1} style={{ fontSize: 13, width: 60, textAlign: 'center' }}>
                 {d.label}
               </Text>
             )}

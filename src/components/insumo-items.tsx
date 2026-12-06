@@ -21,7 +21,7 @@ function Pastilla({ icon, label, color, soft }: { icon: IconName; label: string;
         borderRadius: Radius.pill,
       }}>
       <Ionicons name={icon} size={13} color={color} />
-      <Text variant="caption" color={color} style={{ fontFamily: Fonts.bold, fontSize: 12 }}>
+      <Text variant="caption" color={color} style={{ fontFamily: Fonts.bold }}>
         {label}
       </Text>
     </View>
@@ -34,7 +34,7 @@ export function NivelBadge({ nivel }: { nivel: NivelStock }) {
   return nivel === 'agotado' ? (
     <Pastilla icon="close-circle" label="Agotado" color={colors.danger} soft={colors.dangerSoft} />
   ) : (
-    <Pastilla icon="arrow-down-circle" label="Stock bajo" color={colors.onAccent} soft={colors.accentSoft} />
+    <Pastilla icon="arrow-down-circle" label="Stock bajo" color={colors.onAccentSoft} soft={colors.accentSoft} />
   );
 }
 
@@ -44,7 +44,7 @@ export function VenceBadge({ vencimiento }: { vencimiento: string }) {
   return vencido ? (
     <Pastilla icon="alert-circle" label="Vencido" color={colors.danger} soft={colors.dangerSoft} />
   ) : (
-    <Pastilla icon="time" label={`Vence ${formatRelativo(vencimiento)}`} color={colors.onAccent} soft={colors.accentSoft} />
+    <Pastilla icon="time" label={`Vence ${formatRelativo(vencimiento)}`} color={colors.onAccentSoft} soft={colors.accentSoft} />
   );
 }
 

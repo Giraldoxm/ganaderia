@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { AnimalRow } from '@/components/animal-row';
 import { useEstiloEstado } from '@/components/potrero-items';
-import { Button, Card, EmptyState, Grid, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
+import { Button, Card, EmptyState, Grid, IconBadge, SectionHeader, Text, type IconName, BotonChico } from '@/components/ui';
 import type { Animal } from '@/db/animales';
 import {
   animalesEnPotrero,
@@ -95,7 +95,7 @@ export default function PotreroScreen() {
         <Dato icon="paw" label="Animales" value={String(animales.length)} />
         <Dato
           icon="speedometer"
-          label={p.area_ha ? 'Carga (UGG/ha)' : 'Carga (UGG)'}
+          label={p.area_ha ? 'Carga por ha' : 'Carga (adultos)'}
           value={resumen && animales.length ? formatUgg(p.area_ha ? resumen.ugg / p.area_ha : resumen.ugg) : '—'}
         />
         <Dato icon="leaf" label="Pasto" value={p.forraje ?? '—'} />
@@ -137,15 +137,7 @@ export default function PotreroScreen() {
       <SectionHeader
         title="Labores"
         action={
-          <Pressable
-            onPress={() => router.push({ pathname: '/potreros/labor', params: { potreroId: p.id } })}
-            hitSlop={12}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Ionicons name="add" size={20} color={colors.primary} />
-            <Text variant="label" color={colors.primary}>
-              Registrar
-            </Text>
-          </Pressable>
+          <BotonChico icon="add" title="Registrar" onPress={() => router.push({ pathname: '/potreros/labor', params: { potreroId: p.id } })} />
         }
       />
       {labores.length === 0 ? (

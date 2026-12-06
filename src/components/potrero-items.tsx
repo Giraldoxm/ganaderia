@@ -9,19 +9,19 @@ import { ESTADO_POTRERO_LABEL, formatHa, formatUgg, textoEstado, type EstadoPotr
 import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 
 /** Color e ícono de cada estado (siempre acompañados de texto, nunca solo color). */
-export function useEstiloEstado(e: EstadoPotrero): { color: string; soft: string; fg: string; icon: IconName } {
+export function useEstiloEstado(e: EstadoPotrero): { color: string; soft: string; texto: string; icon: IconName } {
   const { colors, modulos } = useTheme();
   switch (e.estado) {
     case 'ocupado':
       return e.excedido
-        ? { color: colors.accent, soft: colors.accentSoft, fg: colors.onAccent, icon: 'warning' }
-        : { color: modulos.potreros.color, soft: modulos.potreros.soft, fg: colors.onPrimary, icon: 'paw' };
+        ? { color: colors.accent, soft: colors.accentSoft, texto: colors.onAccentSoft, icon: 'warning' }
+        : { color: modulos.potreros.color, soft: modulos.potreros.soft, texto: modulos.potreros.color, icon: 'paw' };
     case 'listo':
-      return { color: colors.success, soft: modulos.finanzas.soft, fg: colors.onPrimary, icon: 'checkmark-circle' };
+      return { color: colors.success, soft: colors.successSoft, texto: colors.success, icon: 'checkmark-circle' };
     case 'descanso':
-      return { color: colors.textMuted, soft: colors.surfaceAlt, fg: colors.onPrimary, icon: 'hourglass' };
+      return { color: colors.textMuted, soft: colors.surfaceAlt, texto: colors.textMuted, icon: 'hourglass' };
     case 'libre':
-      return { color: colors.textMuted, soft: colors.surfaceAlt, fg: colors.onPrimary, icon: 'ellipse-outline' };
+      return { color: colors.textMuted, soft: colors.surfaceAlt, texto: colors.textMuted, icon: 'ellipse-outline' };
   }
 }
 
@@ -40,7 +40,7 @@ export function EstadoPotreroBadge({ estado }: { estado: EstadoPotrero }) {
         borderRadius: Radius.pill,
       }}>
       <Ionicons name={s.icon} size={14} color={s.color} />
-      <Text variant="caption" color={s.color} style={{ fontFamily: Fonts.bold }}>
+      <Text variant="caption" color={s.texto} style={{ fontFamily: Fonts.bold }}>
         {label}
       </Text>
     </View>
@@ -59,7 +59,7 @@ export function PotreroCard({ potrero: p }: { potrero: PotreroResumen }) {
   const detalle = [
     p.animales > 0 ? `${p.animales} ${p.animales === 1 ? 'animal' : 'animales'}` : null,
     p.area_ha ? formatHa(p.area_ha) : null,
-    p.animales > 0 && p.area_ha ? `${formatUgg(p.ugg / p.area_ha)} UGG/ha` : null,
+    p.animales > 0 && p.area_ha ? `carga ${formatUgg(p.ugg / p.area_ha)} por ha` : null,
     p.forraje,
   ]
     .filter(Boolean)

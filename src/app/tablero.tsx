@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { EstadoReproBadge } from '@/components/repro-items';
-import { Aparecer, Button, Card, Field, Input, SectionHeader, Text } from '@/components/ui';
+import { Aparecer, Button, Card, Field, Input, SectionHeader, Text, BotonChico } from '@/components/ui';
 import { comparativo, datosVacas, guardarMetas, indicadores, leerMetas, type Indicadores, type Periodo } from '@/db/tablero';
 import { parseNumero } from '@/lib/domain';
 import { formatPesos } from '@/lib/movimientos';
@@ -60,11 +60,11 @@ export default function TableroScreen() {
         <SectionHeader
           title="Metas"
           action={
-            <Pressable onPress={() => setEditando((e) => !e)} hitSlop={10}>
-              <Text variant="label" color={colors.primary}>
-                {editando ? 'Cerrar' : 'Ajustar metas'}
-              </Text>
-            </Pressable>
+            <BotonChico
+              icon={editando ? 'close' : 'options-outline'}
+              title={editando ? 'Cerrar' : 'Ajustar metas'}
+              onPress={() => setEditando((e) => !e)}
+            />
           }
         />
       </Aparecer>
@@ -246,7 +246,7 @@ function FilaMeta({
   const { colors } = useTheme();
   const tono = {
     verde: { bg: '#DCFCE7', fg: '#166534', icon: 'checkmark-circle' as const },
-    amarillo: { bg: colors.accentSoft, fg: colors.onAccent, icon: 'remove-circle' as const },
+    amarillo: { bg: colors.accentSoft, fg: colors.onAccentSoft, icon: 'remove-circle' as const },
     rojo: { bg: colors.dangerSoft, fg: colors.danger, icon: 'close-circle' as const },
     sin_datos: { bg: colors.surfaceAlt, fg: colors.textMuted, icon: 'ellipse-outline' as const },
   }[estado];
@@ -280,7 +280,7 @@ function FilaMeta({
             paddingVertical: 2,
           }}>
           <Ionicons name={tono.icon} size={12} color={tono.fg} />
-          <Text variant="caption" color={tono.fg} style={{ fontSize: 12 }}>
+          <Text variant="caption" color={tono.fg}>
             {SEMAFORO_TEXTO[estado]}
           </Text>
         </View>
@@ -347,7 +347,7 @@ function EditorMetas({ metas, onGuardar }: { metas: Metas; onGuardar: (m: Metas)
       {campo('litrosVaca', 'Litros por vaca al día', 'En doble propósito suele estar entre 5 y 10 L')}
       {campo('iep', 'Intervalo entre partos (días)', 'Lo ideal es cerca de 400 días')}
       {campo('diasAbiertos', 'Días abiertos', 'Lo ideal es menos de 120 días')}
-      {campo('gdp', 'Ganancia de peso (g/día)', 'Terneros y levante: 500–800 g/día')}
+      {campo('gdp', 'Ganancia de peso (gramos por día)', 'Terneros y levante: 500–800 g/día')}
       <Button
         title="Guardar metas"
         icon="checkmark"

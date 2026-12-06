@@ -2,9 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Card, IconBadge, SectionHeader, Text } from '@/components/ui';
+import { Card, IconBadge, SectionHeader, Text, BotonChico } from '@/components/ui';
 import { movimientosDeAnimal, type Movimiento } from '@/db/movimientos';
 import { formatDate } from '@/lib/domain';
 import { formatPesos, tipoMovimiento } from '@/lib/movimientos';
@@ -45,15 +45,7 @@ export function MovimientosSection({ animalId, activo }: { animalId: string; act
         title="Movimientos"
         action={
           activo ? (
-            <Pressable
-              onPress={() => router.push({ pathname: '/movimientos/registrar', params: { animalId } })}
-              hitSlop={12}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Ionicons name="add" size={20} color={colors.primary} />
-              <Text variant="label" color={colors.primary}>
-                Vender / trasladar
-              </Text>
-            </Pressable>
+            <BotonChico icon="add" title="Vender / trasladar" onPress={() => router.push({ pathname: '/movimientos/registrar', params: { animalId } })} />
           ) : undefined
         }
       />

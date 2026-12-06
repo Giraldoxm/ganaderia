@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AjustesActualizaciones } from '@/components/actualizaciones';
 import { AjustesNotificaciones } from '@/components/ajustes-notificaciones';
 import { GradientBackground } from '@/components/gradient';
+import { AjusteLetra } from '@/components/preferencias';
 import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
 import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
 import { Fonts, Radius, Spacing, useTheme, type Modulo } from '@/theme';
@@ -71,7 +72,7 @@ function Opcion({
         <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       ) : (
         <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text variant="caption" muted style={{ fontSize: 11 }}>
+          <Text variant="caption" muted>
             Pronto
           </Text>
         </View>
@@ -117,7 +118,7 @@ export default function MasScreen() {
               color="#FFFFFF"
               style={{ position: 'absolute', right: -24, bottom: -30, opacity: 0.08, transform: [{ rotate: '20deg' }] }}
             />
-            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+            <Text variant="caption" color="#FFFFFF">
               Mi finca
             </Text>
             {editando ? (
@@ -159,16 +160,21 @@ export default function MasScreen() {
                 <Text color="#FFFFFF" style={{ fontFamily: Fonts.extrabold, fontSize: 26, flexShrink: 1 }} numberOfLines={2}>
                   {finca || 'Ponle nombre a tu finca'}
                 </Text>
-                <Ionicons name="create-outline" size={20} color="#FFFFFF" style={{ opacity: 0.85 }} />
+                <Ionicons name="create-outline" size={20} color="#FFFFFF" />
               </Pressable>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="cloud-offline" size={14} color="#FFFFFF" style={{ opacity: 0.85 }} />
-              <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+              <Ionicons name="cloud-offline" size={14} color="#FFFFFF" />
+              <Text variant="caption" color="#FFFFFF">
                 Funciona sin internet · datos guardados en este celular
               </Text>
             </View>
           </View>
+        </Aparecer>
+
+        {/* ---------- Letra ---------- */}
+        <Aparecer index={2}>
+          <AjusteLetra />
         </Aparecer>
 
         {/* ---------- Módulos ---------- */}

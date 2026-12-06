@@ -11,7 +11,7 @@ import { MovimientosSection } from '@/components/movimientos-section';
 import { PesajeSection } from '@/components/pesaje-section';
 import { ReproSection } from '@/components/repro-section';
 import { EventoItem } from '@/components/sanidad-items';
-import { Button, Card, EmptyState, SectionHeader, Text, type IconName } from '@/components/ui';
+import { Button, Card, EmptyState, SectionHeader, Text, type IconName, BotonChico } from '@/components/ui';
 import {
   eliminarAnimal,
   listarHijos,
@@ -218,15 +218,7 @@ export default function AnimalDetalleScreen() {
         <SectionHeader
           title="Sanidad"
           action={
-            <Pressable
-              onPress={() => router.push({ pathname: '/sanidad/registrar', params: { animalId: animal.id } })}
-              hitSlop={12}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Ionicons name="add" size={20} color={colors.primary} />
-              <Text variant="label" color={colors.primary}>
-                Registrar
-              </Text>
-            </Pressable>
+            <BotonChico icon="add" title="Registrar" onPress={() => router.push({ pathname: '/sanidad/registrar', params: { animalId: animal.id } })} />
           }
         />
         {sanidad.length === 0 ? (
