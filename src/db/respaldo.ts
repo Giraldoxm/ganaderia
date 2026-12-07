@@ -32,7 +32,7 @@ export const TABLAS = [
 ] as const;
 export type Tabla = (typeof TABLAS)[number];
 
-type Fila = Record<string, unknown> & { id: string; updated_at: string };
+export type Fila = Record<string, unknown> & { id: string; updated_at: string };
 
 export type Respaldo = {
   app: 'ganaderia';
@@ -138,40 +138,39 @@ export async function restaurarDatos(
       for (const t of [...TABLAS].reverse()) await txn.runAsync(`DELETE FROM ${t}`);
     }
 
-    for (const t of TABLAS) {
-      const filas = respaldo.tablas[t] ?? [];
-      if (filas.length === 0) continue;
-      const columnas = (await txn.getAllAsync<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name);
-
-      for (const fila of filas) {
-        // Solo columnas que existen en esta versión de la base de datos.
-        const cols = columnas.filter((c) => c in fila);
-        const valores = cols.map((c) => fila[c] as string | number | null);
-        const actual = await txn.getFirstAsync<{ updated_at: string }>(
-          `SELECT updated_at FROM ${t} WHERE id = ?`,
-          fila.id
-        );
-        if (!actual) {
-          await txn.runAsync(
-            `INSERT INTO ${t} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
-            valores
-          );
-          res.nuevos++;
-        } else if (fila.updated_at > actual.updated_at) {
-          const set = cols.filter((c) => c !== 'id');
-          await txn.runAsync(
-            `UPDATE ${t} SET ${set.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
-            [...set.map((c) => fila[c] as string | number | null), fila.id]
-          );
-          res.actualizados++;
-        } else {
-          res.sinCambios++;
-        }
-      }
-    }
+    for (const t of TABLAS) await combinarFilas(txn, t, respaldo.tablas[t] ?? [], res);
   });
 
   return res;
+}
+
+/**
+ * Combina filas en una tabla (dentro de una transacción): inserta las nuevas y, de las que ya
+ * existen, reemplaza solo las que tienen `updated_at` más reciente. Ignora columnas que esta
+ * versión de la base no tiene (p. ej. `finca_id` de la nube).
+ */
+export async function combinarFilas(txn: SQLiteDatabase, t: Tabla, filas: Fila[], res?: ResultadoRestauracion) {
+  if (filas.length === 0) return;
+  const columnas = (await txn.getAllAsync<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name);
+
+  for (const fila of filas) {
+    const cols = columnas.filter((c) => c in fila);
+    const valores = cols.map((c) => fila[c] as string | number | null);
+    const actual = await txn.getFirstAsync<{ updated_at: string }>(`SELECT updated_at FROM ${t} WHERE id = ?`, fila.id);
+    if (!actual) {
+      await txn.runAsync(`INSERT INTO ${t} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, valores);
+      if (res) res.nuevos++;
+    } else if (fila.updated_at > actual.updated_at) {
+      const set = cols.filter((c) => c !== 'id');
+      await txn.runAsync(`UPDATE ${t} SET ${set.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`, [
+        ...set.map((c) => fila[c] as string | number | null),
+        fila.id,
+      ]);
+      if (res) res.actualizados++;
+    } else if (res) {
+      res.sinCambios++;
+    }
+  }
 }
 
 /* ---------- Configuración local ---------- */

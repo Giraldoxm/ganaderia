@@ -256,6 +256,48 @@ const MIGRATIONS: string[] = [
   CREATE INDEX idx_insumo_mov_insumo ON insumo_movimientos (insumo_id, fecha);
   CREATE INDEX idx_insumo_mov_origen ON insumo_movimientos (origen, origen_id);
   `,
+
+  // 11 — Sincronización con la nube: cola de filas cambiadas por subir.
+  // Los triggers anotan TODO cambio (formularios, restaurar copia…), salvo los que llegan de la
+  // nube (sync_bandera.aplicando = 1), para no devolverlos. Tablas locales: no se sincronizan ni van
+  // en los respaldos (por eso `seq` puede ser autoincremental). Si se agrega una tabla de datos
+  // nueva, su migración debe crear también sus dos triggers.
+  `
+  CREATE TABLE sync_cola (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    tabla TEXT NOT NULL,
+    fila_id TEXT NOT NULL
+  );
+  CREATE TABLE sync_bandera (aplicando INTEGER NOT NULL);
+  INSERT INTO sync_bandera (aplicando) VALUES (0);
+  ${[
+    'animales',
+    'ordenos',
+    'sanidad_eventos',
+    'sanidad_animales',
+    'reproduccion_eventos',
+    'pesajes',
+    'movimientos',
+    'fotos',
+    'finanzas',
+    'precios_leche',
+    'potreros',
+    'potrero_labores',
+    'insumos',
+    'insumo_movimientos',
+  ]
+    .map((t) =>
+      ['INSERT', 'UPDATE']
+        .map(
+          (op) => `
+  CREATE TRIGGER ${t}_sync_${op.toLowerCase()} AFTER ${op} ON ${t}
+  WHEN (SELECT aplicando FROM sync_bandera) = 0
+  BEGIN INSERT INTO sync_cola (tabla, fila_id) VALUES ('${t}', NEW.id); END;`
+        )
+        .join('')
+    )
+    .join('\n')}
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -90,6 +90,7 @@ function Navegacion() {
         <Stack.Screen name="tablero" options={{ title: 'Tablero de decisiones' }} />
         <Stack.Screen name="reportes" options={{ title: 'Reportes PDF' }} />
         <Stack.Screen name="respaldo" options={{ title: 'Copia de seguridad' }} />
+        <Stack.Screen name="cuenta" options={{ title: 'Cuenta y nube' }} />
         <Stack.Screen name="reproduccion/registrar" options={{ title: 'Registrar evento' }} />
         <Stack.Screen name="potreros" options={{ title: 'Potreros' }} />
         <Stack.Screen name="potreros/[id]" options={{ title: '' }} />

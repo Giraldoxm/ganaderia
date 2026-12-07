@@ -19,6 +19,7 @@ type Ruta =
   | '/sanidad'
   | '/reproduccion'
   | '/respaldo'
+  | '/cuenta'
   | '/pesajes'
   | '/movimientos'
   | '/finanzas'
@@ -207,6 +208,7 @@ export default function MasScreen() {
         <Aparecer index={5}>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             <Opcion icon="document-text" modulo="movimientos" title="Reportes PDF" subtitle="Informe mensual, inventario, sanitario, hoja de vida" href="/reportes" />
+            <Opcion icon="cloud" modulo="animales" title="Cuenta y nube" subtitle="Sincroniza para ver y cambiar tus datos desde el computador" href="/cuenta" />
             <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
           </Card>
         </Aparecer>

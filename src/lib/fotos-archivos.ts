@@ -90,3 +90,17 @@ export async function escribirFotosBase64(fotos: Record<string, string>) {
   }
   return n;
 }
+
+/** Contenido de una foto (para subirla a la nube). null si el archivo no está en este celular. */
+export async function leerFoto(archivo: string): Promise<ArrayBuffer | null> {
+  const f = new File(carpetaFotos(), archivo);
+  return f.exists ? f.arrayBuffer() : null;
+}
+
+/** Descarga una foto de la nube a la carpeta de fotos, si aún no está. */
+export async function descargarFoto(url: string, archivo: string) {
+  if (!/^[\w-]+\.jpg$/.test(archivo)) return;
+  const f = new File(carpetaFotos(), archivo);
+  if (f.exists) return;
+  await File.downloadFileAsync(url, f);
+}

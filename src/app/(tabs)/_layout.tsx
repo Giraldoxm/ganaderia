@@ -8,6 +8,7 @@ import { AppState, Pressable, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, type IconName } from '@/components/ui';
+import { estadoNube, sincronizarAhora } from '@/lib/nube';
 import { reprogramarRecordatorios } from '@/lib/notificaciones';
 import { respaldoAutomaticoDiario } from '@/lib/respaldo-archivos';
 import { Fonts, useEscala, useTheme } from '@/theme';
@@ -54,6 +55,23 @@ export default function TabsLayout() {
     return () => {
       sub.remove();
       toque.remove();
+    };
+  }, [db]);
+
+  // Sincronización con la nube: al abrir, al volver a la app y cada 2 minutos mientras está abierta.
+  // Si no hay cuenta o finca vinculada, no hace nada.
+  useEffect(() => {
+    const sincronizar = async () => {
+      const antes = estadoNube().cambio;
+      await sincronizarAhora(db);
+      if (estadoNube().cambio !== antes) reprogramarRecordatorios(db).catch(() => {});
+    };
+    sincronizar();
+    const reloj = setInterval(() => AppState.currentState === 'active' && sincronizar(), 2 * 60_000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && sincronizar());
+    return () => {
+      clearInterval(reloj);
+      sub.remove();
     };
   }, [db]);
 
