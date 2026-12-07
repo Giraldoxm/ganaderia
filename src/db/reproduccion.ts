@@ -13,6 +13,7 @@ import {
   type EventoRepro,
   type TipoRepro,
 } from '@/lib/reproduccion';
+import { transaccion } from '@/db/transaccion';
 
 const now = () => new Date().toISOString();
 const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
@@ -46,7 +47,7 @@ export async function crearEventoRepro(
   const ts = now();
   let criaId: string | null = null;
 
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     if (input.tipo === 'parto') {
       const madre = await txn.getFirstAsync<Animal>('SELECT * FROM animales WHERE id = ?', input.animal_id);
       if (cria && madre) {
@@ -108,7 +109,7 @@ export async function crearEventoRepro(
 /** Borrado lógico. La cría de un parto NO se borra (es un animal real). */
 export async function eliminarEventoRepro(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.runAsync('UPDATE reproduccion_eventos SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);
     await anularConsumos(txn, 'reproduccion', id);
   });

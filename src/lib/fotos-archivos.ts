@@ -104,3 +104,14 @@ export async function descargarFoto(url: string, archivo: string) {
   if (f.exists) return;
   await File.downloadFileAsync(url, f);
 }
+
+/** URI para mostrar una foto. En el celular el archivo está guardado localmente. */
+export function useFotoUri(archivo: string): string | null {
+  return fotoUri(archivo);
+}
+
+/** En el celular no hace nada (en el navegador libera la foto pendiente de subir). */
+export function fotoSubida(_archivo: string) {}
+
+/** En el celular no hace nada (en el navegador indica de qué finca pedir las fotos). */
+export function usarFincaFotos(_fincaId: string) {}

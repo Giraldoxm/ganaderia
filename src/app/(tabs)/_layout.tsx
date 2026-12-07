@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
-import { AppState, Pressable, View, type ColorValue } from 'react-native';
+import { AppState, Platform, Pressable, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, type IconName } from '@/components/ui';
@@ -12,6 +12,9 @@ import { estadoNube, sincronizarAhora } from '@/lib/nube';
 import { reprogramarRecordatorios } from '@/lib/notificaciones';
 import { respaldoAutomaticoDiario } from '@/lib/respaldo-archivos';
 import { Fonts, useEscala, useTheme } from '@/theme';
+
+/** En el navegador no hay barra del sistema: un poco más de alto para que "Anotar" no quede cortado. */
+const EXTRA_WEB = Platform.OS === 'web' ? 12 : 0;
 
 function tabIcon(active: IconName, inactive: IconName) {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
@@ -51,10 +54,11 @@ export default function TabsLayout() {
     reprogramar();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && reprogramar());
     // Tocar una notificación abre Alertas.
-    const toque = Notifications.addNotificationResponseReceivedListener(() => router.navigate('/alertas'));
+    const toque =
+      Platform.OS === 'web' ? null : Notifications.addNotificationResponseReceivedListener(() => router.navigate('/alertas'));
     return () => {
       sub.remove();
-      toque.remove();
+      toque?.remove();
     };
   }, [db]);
 
@@ -83,13 +87,15 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontFamily: Fonts.semibold, fontSize: Math.round(14 * escala), marginTop: 2 },
         tabBarAllowFontScaling: false,
+        // En pantallas anchas (computador) la etiqueta iría al lado del ícono; siempre debajo.
+        tabBarLabelPosition: 'below-icon',
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopWidth: isDark ? 1 : 0,
           borderTopColor: colors.border,
-          height: Math.round(78 * Math.min(escala, 1.1)) + insets.bottom,
+          height: Math.round(78 * Math.min(escala, 1.1)) + insets.bottom + EXTRA_WEB,
           paddingTop: 10,
-          paddingBottom: 8 + insets.bottom,
+          paddingBottom: 8 + insets.bottom + EXTRA_WEB,
           // Sombra hacia arriba en lugar de línea
           shadowColor: '#0F2A27',
           shadowOpacity: isDark ? 0 : 0.08,

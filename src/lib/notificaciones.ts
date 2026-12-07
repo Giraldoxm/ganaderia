@@ -74,6 +74,7 @@ export async function pedirPermiso() {
  * Si nada cambió desde la última vez, no toca las ya programadas.
  */
 export async function reprogramarRecordatorios(db: SQLiteDatabase) {
+  if (Platform.OS === 'web') return 0; // los recordatorios son del celular
   await configurarNotificaciones();
   const pref = await leerPreferencias(db);
   const permiso = pref.activas && (await Notifications.getPermissionsAsync()).granted;

@@ -1,42 +1,13 @@
-import 'expo-sqlite/localStorage/install';
-
-import { createClient, type Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { AppState, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import type { Fila, Tabla } from '@/db/respaldo';
-import {
-  fincaVinculada,
-  sincronizar,
-  type FilaNube,
-  type Remoto,
-} from '@/db/sync';
-import { descargarFoto, existeFoto, leerFoto } from '@/lib/fotos-archivos';
+import { fincaVinculada, sincronizar, type FilaNube, type Remoto } from '@/db/sync';
+import { descargarFoto, existeFoto, fotoSubida, leerFoto, usarFincaFotos } from '@/lib/fotos-archivos';
+import { BUCKET_FOTOS, supabase } from '@/lib/supabase';
 
-/**
- * Conexión con el servidor (Supabase). La dirección y la clave publicable no son secretas:
- * lo que cada usuario puede ver o cambiar lo deciden las reglas del servidor (RLS).
- */
-const URL_NUBE = 'https://hetigshtwhfczydeylvk.supabase.co';
-const CLAVE_PUBLICABLE = 'sb_publishable_Y6vtdtRIUcvJxeDDXg3RNA_ew-TN-Ya';
-const BUCKET_FOTOS = 'fotos';
-
-export const supabase = createClient(URL_NUBE, CLAVE_PUBLICABLE, {
-  auth: {
-    storage: localStorage,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-});
-
-// En el celular, renovar la sesión solo mientras la app está abierta.
-if (Platform.OS !== 'web') {
-  AppState.addEventListener('change', (estado) => {
-    if (estado === 'active') supabase.auth.startAutoRefresh();
-    else supabase.auth.stopAutoRefresh();
-  });
-}
+export { supabase };
 
 export type Rol = 'dueno' | 'editor' | 'lector';
 export type FincaNube = { id: string; nombre: string; rol: Rol };
@@ -132,6 +103,7 @@ function subirArchivos(fincaId: string) {
         .upload(`${fincaId}/${archivo}`, datos, { contentType: 'image/jpeg', upsert: false });
       // Si ya estaba arriba (otro intento la subió), no es un error.
       if (error && !/exists|duplicate/i.test(error.message)) throw error;
+      fotoSubida(archivo);
     }
   };
 }
@@ -190,6 +162,7 @@ export function sincronizarAhora(db: SQLiteDatabase): Promise<void> {
     try {
       const finca = await fincaVinculada(db);
       if (!finca || !(await sesionActual())) return;
+      usarFincaFotos(finca.id);
       publicar({ sincronizando: true });
       const lector = (await db.getFirstAsync<{ valor: string }>("SELECT valor FROM config WHERE clave = 'sync_rol'"))
         ?.valor === 'lector';

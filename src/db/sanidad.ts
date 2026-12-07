@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { anularConsumos, consumirInsumo, type ConsumoInput } from '@/db/insumos';
 import { addDays, today, type TipoSanidad } from '@/lib/domain';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Sanidad: un evento (vacuna, purga, tratamiento…) se aplica a uno o varios animales.
@@ -47,7 +48,7 @@ export async function crearEvento(
 ) {
   const id = randomUUID();
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.runAsync(
       `INSERT INTO sanidad_eventos
         (id, fecha, tipo, producto, dosis, motivo, retiro_leche_dias, retiro_carne_dias,
@@ -91,7 +92,7 @@ export async function crearEvento(
 
 export async function eliminarEvento(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.runAsync('UPDATE sanidad_eventos SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);
     await txn.runAsync(
       'UPDATE sanidad_animales SET deleted_at = ?, updated_at = ? WHERE evento_id = ? AND deleted_at IS NULL',

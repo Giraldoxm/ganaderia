@@ -4,6 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { crearAnimal, type Animal, type AnimalInput } from '@/db/animales';
 import { nombreCanonico } from '@/db/potreros';
 import type { TipoMovimiento } from '@/lib/movimientos';
+import { transaccion } from '@/db/transaccion';
 
 const now = () => new Date().toISOString();
 const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
@@ -89,7 +90,7 @@ export type VentaInput = {
 export async function registrarVenta(db: SQLiteDatabase, v: VentaInput) {
   const lote = randomUUID();
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     for (const it of v.items) {
       await insertar(
         txn,
@@ -121,7 +122,7 @@ export async function registrarMuerte(
 ) {
   const lote = randomUUID();
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await insertar(
       txn,
       {
@@ -150,7 +151,7 @@ export async function registrarTraslado(
 ) {
   const lote = randomUUID();
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     // Si el potrero tiene ficha, usar su nombre tal como está escrito allí.
     const destino = await nombreCanonico(txn, t.destino);
     for (const id of t.animal_ids) {
@@ -194,7 +195,7 @@ export async function registrarCompra(db: SQLiteDatabase, c: CompraInput) {
   const lote = c.lote_id ?? randomUUID();
   const ts = now();
   let animalId = '';
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     animalId = await crearAnimal(txn, { ...c.animal, origen: 'comprado', estado: 'activo' });
     await insertar(
       txn,
@@ -226,7 +227,7 @@ export async function registrarCompra(db: SQLiteDatabase, c: CompraInput) {
  */
 export async function eliminarLote(db: SQLiteDatabase, loteId: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const movs = await txn.getAllAsync<Movimiento>(
       'SELECT * FROM movimientos WHERE lote_id = ? AND deleted_at IS NULL',
       loteId

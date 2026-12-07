@@ -6,6 +6,7 @@ import { actualizarTransaccion, crearTransaccion, eliminarTransaccion, obtenerTr
 import { FOTO_PRINCIPAL_SQL } from '@/db/fotos';
 import { today, type Categoria } from '@/lib/domain';
 import { calcularEstadoPotrero, tipoLabor, ugg, type EstadoPotrero, type TipoLabor } from '@/lib/potreros';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Potreros.
@@ -89,7 +90,7 @@ export async function crearPotrero(db: SQLiteDatabase, input: PotreroInput) {
 export async function actualizarPotrero(db: SQLiteDatabase, id: string, input: PotreroInput) {
   const p = normalizar(input);
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const anterior = await txn.getFirstAsync<{ nombre: string }>('SELECT nombre FROM potreros WHERE id = ?', id);
     if (!anterior) return;
     await assertNombreLibre(txn, p.nombre, id);
@@ -131,7 +132,7 @@ export async function actualizarPotrero(db: SQLiteDatabase, id: string, input: P
 /** Borrado lógico. No se permite si quedan animales activos en el potrero. Los gastos de sus labores se conservan. */
 export async function eliminarPotrero(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const p = await txn.getFirstAsync<{ nombre: string }>('SELECT nombre FROM potreros WHERE id = ?', id);
     if (!p) return;
     const n = await contarAnimales(txn, p.nombre);
@@ -339,7 +340,7 @@ async function datosGasto(db: SQLiteDatabase, l: LaborInput) {
 export async function crearLabor(db: SQLiteDatabase, l: LaborInput) {
   const id = randomUUID();
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const finanzaId = l.costo ? await crearTransaccion(txn, await datosGasto(txn, l)) : null;
     await txn.runAsync(
       `INSERT INTO potrero_labores (id, potrero_id, fecha, tipo, descripcion, costo, finanza_id, created_at, updated_at)
@@ -361,7 +362,7 @@ export async function crearLabor(db: SQLiteDatabase, l: LaborInput) {
 /** Actualiza la labor y mantiene su gasto en Finanzas al día (lo crea, cambia o elimina). */
 export async function actualizarLabor(db: SQLiteDatabase, id: string, l: LaborInput) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const anterior = await txn.getFirstAsync<Labor>('SELECT * FROM potrero_labores WHERE id = ?', id);
     if (!anterior) return;
     let finanzaId = anterior.finanza_id;
@@ -391,7 +392,7 @@ export async function actualizarLabor(db: SQLiteDatabase, id: string, l: LaborIn
 /** Elimina la labor y su gasto en Finanzas. */
 export async function eliminarLabor(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const l = await txn.getFirstAsync<Labor>('SELECT * FROM potrero_labores WHERE id = ?', id);
     if (!l) return;
     await txn.runAsync('UPDATE potrero_labores SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);

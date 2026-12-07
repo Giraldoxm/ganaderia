@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { SCHEMA_VERSION } from '@/db/migrations';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Copia de seguridad.
@@ -130,7 +131,7 @@ export async function restaurarDatos(
 ): Promise<ResultadoRestauracion> {
   const res: ResultadoRestauracion = { nuevos: 0, actualizados: 0, sinCambios: 0 };
 
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     // Las filas pueden referirse entre sí (madre ↔ cría): verificar llaves foráneas al final.
     await txn.execAsync('PRAGMA defer_foreign_keys = ON');
 

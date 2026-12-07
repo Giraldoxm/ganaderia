@@ -15,6 +15,7 @@ import {
   type ResumenStock,
   type TipoMovInsumo,
 } from '@/lib/insumos';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Insumos: inventario de vacunas, medicamentos, alimento, sal, fertilizantes y pajillas.
@@ -168,7 +169,7 @@ export type EntradaInput = {
 /** Compra o entrada de un insumo. Si tiene valor, crea el gasto en Finanzas. */
 export async function registrarEntrada(db: SQLiteDatabase, e: EntradaInput) {
   let id = '';
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const ins = await txn.getFirstAsync<Insumo>('SELECT * FROM insumos WHERE id = ?', e.insumo_id);
     let finanzaId: string | null = null;
     if (e.costo && ins) {
@@ -199,7 +200,7 @@ export async function ajustarStock(
   a: { insumo_id: string; fecha: string; conteo: number; notas: string | null }
 ) {
   let diferencia = 0;
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const { stock } = resumirStock(await movsDe(txn, a.insumo_id));
     diferencia = Math.round((a.conteo - stock) * 1000) / 1000;
     if (diferencia !== 0) await insertarMov(txn, { insumo_id: a.insumo_id, fecha: a.fecha, tipo: 'ajuste', cantidad: diferencia, notas: a.notas });
@@ -237,7 +238,7 @@ export async function anularConsumos(txn: SQLiteDatabase, origen: Exclude<Origen
 /** Elimina un movimiento manual (y el gasto de la compra, si lo tenía). Los automáticos se quitan desde su registro. */
 export async function eliminarMovimientoInsumo(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const m = await txn.getFirstAsync<MovimientoInsumo>('SELECT * FROM insumo_movimientos WHERE id = ?', id);
     if (!m || m.origen !== 'manual') return;
     await txn.runAsync('UPDATE insumo_movimientos SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);

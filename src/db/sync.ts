@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { combinarFilas, getConfig, setConfig, TABLAS, type Fila, type Tabla } from '@/db/respaldo';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Sincronización con la nube (independiente de Supabase: habla con un `Remoto`).
@@ -51,7 +52,7 @@ export async function ultimaSincronizacion(db: SQLiteDatabase) {
  * para subirse (así la primera sincronización sube el historial completo).
  */
 export async function vincularFinca(db: SQLiteDatabase, finca: FincaVinculada) {
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.runAsync('DELETE FROM sync_cola');
     for (const t of TABLAS) {
       await txn.runAsync(`INSERT INTO sync_cola (tabla, fila_id) SELECT ?, id FROM ${t}`, t);
@@ -66,7 +67,7 @@ export async function vincularFinca(db: SQLiteDatabase, finca: FincaVinculada) {
 
 /** Deja de sincronizar este celular. Los datos del celular se conservan. */
 export async function desvincular(db: SQLiteDatabase) {
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.runAsync('DELETE FROM sync_cola');
     await txn.runAsync("DELETE FROM config WHERE clave LIKE 'sync_%'");
   });
@@ -153,7 +154,7 @@ export async function bajarCambios(db: SQLiteDatabase, remoto: Remoto) {
 
   if (recibidas.size === 0) return 0;
   let bajadas = 0;
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     await txn.execAsync('PRAGMA defer_foreign_keys = ON');
     await txn.runAsync('UPDATE sync_bandera SET aplicando = 1');
     const res = { nuevos: 0, actualizados: 0, sinCambios: 0 };

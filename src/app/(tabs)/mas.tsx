@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AjustesActualizaciones } from '@/components/actualizaciones';
@@ -13,6 +13,8 @@ import { AjusteLetra } from '@/components/preferencias';
 import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
 import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
 import { Fonts, Radius, Spacing, useTheme, type Modulo } from '@/theme';
+
+const EN_WEB = Platform.OS === 'web';
 
 type Ruta =
   | '/leche'
@@ -165,9 +167,9 @@ export default function MasScreen() {
               </Pressable>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="cloud-offline" size={14} color="#FFFFFF" />
+              <Ionicons name={EN_WEB ? 'cloud' : 'cloud-offline'} size={14} color="#FFFFFF" />
               <Text variant="caption" color="#FFFFFF">
-                Funciona sin internet · datos guardados en este celular
+                {EN_WEB ? 'En el computador · se sincroniza con el celular' : 'Funciona sin internet · datos guardados en este celular'}
               </Text>
             </View>
           </View>
@@ -208,18 +210,32 @@ export default function MasScreen() {
         <Aparecer index={5}>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             <Opcion icon="document-text" modulo="movimientos" title="Reportes PDF" subtitle="Informe mensual, inventario, sanitario, hoja de vida" href="/reportes" />
-            <Opcion icon="cloud" modulo="animales" title="Cuenta y nube" subtitle="Sincroniza para ver y cambiar tus datos desde el computador" href="/cuenta" />
-            <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
+            <Opcion
+              icon="cloud"
+              modulo="animales"
+              title="Cuenta y nube"
+              subtitle={EN_WEB ? 'Entrar y sincronizar con el celular' : 'Sincroniza para ver y cambiar tus datos desde el computador'}
+              href="/cuenta"
+              ultima={EN_WEB}
+            />
+            {!EN_WEB && (
+              <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
+            )}
           </Card>
         </Aparecer>
 
         {/* Sin animación de entrada: estas tarjetas cambian de alto al cargar y, si se animan
             mientras crecen, en Android pueden quedar montadas sobre la siguiente. */}
-        <SectionHeader title="Recordatorios" />
-        <AjustesNotificaciones />
+        {/* Recordatorios y actualizaciones son del celular. */}
+        {!EN_WEB && (
+          <>
+            <SectionHeader title="Recordatorios" />
+            <AjustesNotificaciones />
 
-        <SectionHeader title="Versión de la app" />
-        <AjustesActualizaciones />
+            <SectionHeader title="Versión de la app" />
+            <AjustesActualizaciones />
+          </>
+        )}
 
         <Text variant="caption" muted style={{ textAlign: 'center', marginTop: Spacing.sm }}>
           Ganadería · versión {Constants.expoConfig?.version ?? '1.0.0'}

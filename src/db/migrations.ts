@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Migraciones de la base de datos local.
@@ -309,7 +310,7 @@ export async function migrate(db: SQLiteDatabase) {
 
   while (version < MIGRATIONS.length) {
     const sql = MIGRATIONS[version];
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await transaccion(db, async (txn) => {
       await txn.execAsync(sql);
       await txn.execAsync(`PRAGMA user_version = ${version + 1}`);
     });
