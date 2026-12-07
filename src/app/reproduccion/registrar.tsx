@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimalPicker } from '@/components/animal-picker';
 import { ConsumoInsumo, type ConsumoElegido } from '@/components/consumo-insumo';
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
+import { MasDatos } from '@/components/mas-datos';
 import { NumberStepper } from '@/components/number-stepper';
 import { Button, Card, ChipGroup, Field, Input, Text } from '@/components/ui';
 import { AreteDuplicadoError } from '@/db/animales';
@@ -99,6 +100,16 @@ export default function RegistrarReproduccionScreen() {
     }
   };
 
+  const resumenOpcional = [
+    tipo === 'servicio' && (toro ? `${metodo === 'ia' ? 'Pajilla' : 'Toro'}: ${toro}` : metodo === 'ia' ? 'Pajilla' : 'Toro'),
+    tipo === 'palpacion' && palpacion === 'prenada' && 'Meses de gestación',
+    tipo === 'parto' && partoResultado === 'vivo' && 'Nombre y peso de la cría',
+    tipo === 'parto' && (toro ? `Padre: ${toro}` : 'Padre'),
+    'notas',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
@@ -127,7 +138,7 @@ export default function RegistrarReproduccionScreen() {
         </Field>
 
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
         {tipo === 'servicio' && (
@@ -142,38 +153,9 @@ export default function RegistrarReproduccionScreen() {
                 ]}
               />
             </Field>
-            <Field label={metodo === 'ia' ? 'Pajilla' : 'Toro'}>
-              {toros.length > 0 && (
-                <ChipGroup<string>
-                  value={toros.includes(toro) ? toro : null}
-                  onChange={(t) => setToro(t ?? '')}
-                  allowNone
-                  options={toros.map((t) => ({ value: t, label: t }))}
-                />
-              )}
-              <Input
-                value={toro}
-                onChangeText={setToro}
-                placeholder={metodo === 'ia' ? 'Código de la pajilla' : 'Nombre o arete del toro'}
-              />
-            </Field>
-            {metodo === 'ia' && (
-              <ConsumoInsumo
-                categorias={['semen']}
-                value={pajilla}
-                onChange={(c) => {
-                  setPajilla(c);
-                  if (c) setToro(c.insumo.nombre);
-                }}
-                nombreSugerido={toro}
-                cantidadPara={() => 1}
-                fija
-                hint="Opcional. Descuenta 1 pajilla del termo."
-              />
-            )}
             <Card style={{ flexDirection: 'row', gap: Spacing.md, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
-              <Ionicons name="calendar" size={20} color={colors.primary} />
-              <Text variant="label" style={{ flex: 1 }}>
+              <Ionicons name="calendar" size={20} color={colors.onPrimarySoft} />
+              <Text variant="label" style={{ flex: 1 }} color={colors.onPrimarySoft}>
                 Parto probable: {formatDate(addDays(fecha, GESTACION_DIAS))}
               </Text>
             </Card>
@@ -181,29 +163,16 @@ export default function RegistrarReproduccionScreen() {
         )}
 
         {tipo === 'palpacion' && (
-          <>
-            <Field label="Resultado">
-              <ChipGroup<'prenada' | 'vacia'>
-                value={palpacion}
-                onChange={(p) => p && setPalpacion(p)}
-                options={[
-                  { value: 'prenada', label: 'Preñada', icon: 'heart' },
-                  { value: 'vacia', label: 'Vacía', icon: 'close-circle' },
-                ]}
-              />
-            </Field>
-            {palpacion === 'prenada' && (
-              <Field
-                label="Meses de gestación (estimado)"
-                hint={
-                  mesesGestacion > 0
-                    ? `Parto probable: ${formatDate(addDays(fecha, GESTACION_DIAS - mesesGestacion * 30))}`
-                    : '0 = calcular desde el último servicio registrado.'
-                }>
-                <NumberStepper value={mesesGestacion} onChange={setMesesGestacion} max={9} suffix="meses" />
-              </Field>
-            )}
-          </>
+          <Field label="Resultado">
+            <ChipGroup<'prenada' | 'vacia'>
+              value={palpacion}
+              onChange={(p) => p && setPalpacion(p)}
+              options={[
+                { value: 'prenada', label: 'Preñada', icon: 'heart' },
+                { value: 'vacia', label: 'Vacía', icon: 'close-circle' },
+              ]}
+            />
+          </Field>
         )}
 
         {tipo === 'parto' && (
@@ -227,16 +196,6 @@ export default function RegistrarReproduccionScreen() {
                 <Text variant="caption" muted style={{ marginTop: -Spacing.sm }}>
                   Se registrará automáticamente con su madre, fecha de nacimiento y potrero.
                 </Text>
-                <Field label="Sexo">
-                  <ChipGroup<Sexo>
-                    value={criaSexo}
-                    onChange={(s) => s && setCriaSexo(s)}
-                    options={[
-                      { value: 'H', label: 'Hembra', icon: 'female', color: colors.female },
-                      { value: 'M', label: 'Macho', icon: 'male', color: colors.male },
-                    ]}
-                  />
-                </Field>
                 <Field label="Arete de la cría" required>
                   <Input
                     value={criaArete}
@@ -249,23 +208,90 @@ export default function RegistrarReproduccionScreen() {
                     style={{ fontSize: 22 }}
                   />
                 </Field>
-                <Field label="Nombre" hint="Opcional">
-                  <Input value={criaNombre} onChangeText={setCriaNombre} autoCapitalize="words" />
-                </Field>
-                <Field label="Peso al nacer (kg)" hint="Opcional. Queda como su primer pesaje.">
-                  <Input value={criaPeso} onChangeText={setCriaPeso} keyboardType="decimal-pad" placeholder="Ej: 32" />
+                <Field label="Sexo">
+                  <ChipGroup<Sexo>
+                    value={criaSexo}
+                    onChange={(s) => s && setCriaSexo(s)}
+                    options={[
+                      { value: 'H', label: 'Hembra', icon: 'female', color: colors.female },
+                      { value: 'M', label: 'Macho', icon: 'male', color: colors.male },
+                    ]}
+                  />
                 </Field>
               </Card>
             )}
-            <Field label="Padre" hint="Se propone el toro o pajilla del último servicio">
-              <Input value={toro} onChangeText={setToro} placeholder="Toro o pajilla" />
-            </Field>
           </>
         )}
 
-        <Field label="Notas">
-          <Input value={notas} onChangeText={setNotas} placeholder="Observaciones" multiline />
-        </Field>
+        <MasDatos abierto={error === 'Revisa el peso al nacer'} resumen={resumenOpcional}>
+          {tipo === 'servicio' && (
+            <>
+              <Field label={metodo === 'ia' ? 'Pajilla' : 'Toro'}>
+                {toros.length > 0 && (
+                  <ChipGroup<string>
+                    value={toros.includes(toro) ? toro : null}
+                    onChange={(t) => setToro(t ?? '')}
+                    allowNone
+                    options={toros.map((t) => ({ value: t, label: t }))}
+                  />
+                )}
+                <Input
+                  value={toro}
+                  onChangeText={setToro}
+                  placeholder={metodo === 'ia' ? 'Código de la pajilla' : 'Nombre o arete del toro'}
+                />
+              </Field>
+              {metodo === 'ia' && (
+                <ConsumoInsumo
+                  categorias={['semen']}
+                  value={pajilla}
+                  onChange={(c) => {
+                    setPajilla(c);
+                    if (c) setToro(c.insumo.nombre);
+                  }}
+                  nombreSugerido={toro}
+                  cantidadPara={() => 1}
+                  fija
+                  hint="Opcional. Descuenta 1 pajilla del termo."
+                />
+              )}
+            </>
+          )}
+
+          {tipo === 'palpacion' && palpacion === 'prenada' && (
+            <Field
+              label="Meses de gestación (estimado)"
+              hint={
+                mesesGestacion > 0
+                  ? `Parto probable: ${formatDate(addDays(fecha, GESTACION_DIAS - mesesGestacion * 30))}`
+                  : '0 = calcular desde el último servicio registrado.'
+              }>
+              <NumberStepper value={mesesGestacion} onChange={setMesesGestacion} max={9} suffix="meses" />
+            </Field>
+          )}
+
+          {tipo === 'parto' && (
+            <>
+              {partoResultado === 'vivo' && (
+                <>
+                  <Field label="Nombre de la cría">
+                    <Input value={criaNombre} onChangeText={setCriaNombre} autoCapitalize="words" />
+                  </Field>
+                  <Field label="Peso al nacer (kg)" hint="Queda como su primer pesaje.">
+                    <Input value={criaPeso} onChangeText={setCriaPeso} keyboardType="decimal-pad" placeholder="Ej: 32" />
+                  </Field>
+                </>
+              )}
+              <Field label="Padre" hint="Se propone el toro o pajilla del último servicio">
+                <Input value={toro} onChangeText={setToro} placeholder="Toro o pajilla" />
+              </Field>
+            </>
+          )}
+
+          <Field label="Notas">
+            <Input value={notas} onChangeText={setNotas} placeholder="Observaciones" multiline />
+          </Field>
+        </MasDatos>
       </ScrollView>
 
       <View

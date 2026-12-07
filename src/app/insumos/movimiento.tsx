@@ -5,6 +5,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
+import { MasDatos } from '@/components/mas-datos';
 import { Button, Card, ChipGroup, Field, Input, Text } from '@/components/ui';
 import { ajustarStock, registrarEntrada, registrarSalida, resumenInsumo, type InsumoResumen } from '@/db/insumos';
 import { parseNumero, today } from '@/lib/domain';
@@ -112,43 +114,45 @@ export default function MovimientoInsumoScreen() {
           )}
         </Field>
 
-        {tipo === 'entrada' && (
-          <>
-            <Field
-              label="Valor pagado (total)"
-              hint={
-                costoNum && !Number.isNaN(costoNum)
-                  ? `${formatPesos(costoNum)}${cantOk && cant! > 0 ? ` · ${formatPesos(costoNum / cant!)} por ${u}` : ''} · gasto en Finanzas (${categoriaInsumo(insumo.categoria).categoriaGasto})`
-                  : 'Opcional. Si lo escribes, se registra como gasto en Finanzas.'
-              }>
-              <Input
-                value={costo}
-                onChangeText={setCosto}
-                onBlur={() => {
-                  const n = parsePesos(costo);
-                  if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
-                }}
-                keyboardType="number-pad"
-                placeholder="$ 0"
-              />
-            </Field>
-            <Field label="Vence" hint="Fecha de vencimiento del lote. Te avisaremos antes.">
-              <DateField value={vencimiento} onChange={setVencimiento} placeholder="Sin fecha de vencimiento" maximumDate={FUTURO} />
-            </Field>
-          </>
-        )}
-
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
-        <Field label="Notas">
-          <Input
-            value={notas}
-            onChangeText={setNotas}
-            placeholder={tipo === 'entrada' ? 'Proveedor, factura…' : tipo === 'salida' ? 'Ej: sal para el lote de novillas' : 'Observaciones'}
-          />
-        </Field>
+        <MasDatos resumen={tipo === 'entrada' ? 'Valor pagado, vencimiento, notas' : 'Notas'}>
+          {tipo === 'entrada' && (
+            <>
+              <Field
+                label="Valor pagado (total)"
+                hint={
+                  costoNum && !Number.isNaN(costoNum)
+                    ? `${formatPesos(costoNum)}${cantOk && cant! > 0 ? ` · ${formatPesos(costoNum / cant!)} por ${u}` : ''} · gasto en Finanzas (${categoriaInsumo(insumo.categoria).categoriaGasto})`
+                    : 'Opcional. Si lo escribes, se registra como gasto en Finanzas.'
+                }>
+                <Input
+                  value={costo}
+                  onChangeText={setCosto}
+                  onBlur={() => {
+                    const n = parsePesos(costo);
+                    if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
+                  }}
+                  keyboardType="number-pad"
+                  placeholder="$ 0"
+                />
+              </Field>
+              <Field label="Vence" hint="Fecha de vencimiento del lote. Te avisaremos antes.">
+                <DateField value={vencimiento} onChange={setVencimiento} placeholder="Sin fecha de vencimiento" maximumDate={FUTURO} />
+              </Field>
+            </>
+          )}
+
+          <Field label="Notas">
+            <Input
+              value={notas}
+              onChangeText={setNotas}
+              placeholder={tipo === 'entrada' ? 'Proveedor, factura…' : tipo === 'salida' ? 'Ej: sal para el lote de novillas' : 'Observaciones'}
+            />
+          </Field>
+        </MasDatos>
       </ScrollView>
 
       <View

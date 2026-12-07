@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
+import { MasDatos } from '@/components/mas-datos';
 import { Button, ChipGroup, Field, Input, Text } from '@/components/ui';
 import { actualizarLabor, crearLabor, eliminarLabor, obtenerLabor } from '@/db/potreros';
 import { today } from '@/lib/domain';
@@ -81,34 +82,36 @@ export default function LaborScreen() {
         </Field>
 
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
-        <Field label="Detalle" hint="Opcional. Ej: 2 bultos de urea, control de maleza con herbicida">
-          <Input value={descripcion} onChangeText={setDescripcion} placeholder="Qué se hizo" />
-        </Field>
+        <MasDatos abierto={!!params.id || !!error} resumen="Detalle y costo (el costo se anota en Finanzas)">
+          <Field label="Detalle" hint="Opcional. Ej: 2 bultos de urea, control de maleza con herbicida">
+            <Input value={descripcion} onChangeText={setDescripcion} placeholder="Qué se hizo" />
+          </Field>
 
-        <Field label="Costo" hint={`Opcional. Se registra como gasto en Finanzas (${tipoLabor(tipo).categoriaGasto}).`}>
-          <Input
-            value={costo}
-            onChangeText={(t) => {
-              setCosto(t);
-              setError(null);
-            }}
-            onBlur={() => {
-              const n = parsePesos(costo);
-              if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
-            }}
-            keyboardType="number-pad"
-            placeholder="$ 0"
-            style={{ fontFamily: Fonts.bold }}
-          />
-          {costoNum !== null && !Number.isNaN(costoNum) && costoNum > 0 && (
-            <Text variant="caption" muted>
-              {formatPesos(costoNum)}
-            </Text>
-          )}
-        </Field>
+          <Field label="Costo" hint={`Opcional. Se registra como gasto en Finanzas (${tipoLabor(tipo).categoriaGasto}).`}>
+            <Input
+              value={costo}
+              onChangeText={(t) => {
+                setCosto(t);
+                setError(null);
+              }}
+              onBlur={() => {
+                const n = parsePesos(costo);
+                if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
+              }}
+              keyboardType="number-pad"
+              placeholder="$ 0"
+              style={{ fontFamily: Fonts.bold }}
+            />
+            {costoNum !== null && !Number.isNaN(costoNum) && costoNum > 0 && (
+              <Text variant="caption" muted>
+                {formatPesos(costoNum)}
+              </Text>
+            )}
+          </Field>
+        </MasDatos>
 
         {params.id && <Button title="Eliminar labor" icon="trash-outline" kind="danger" onPress={eliminar} />}
       </ScrollView>

@@ -21,7 +21,7 @@ import {
 } from '@/db/animales';
 import { lechePorDia, type LecheDia } from '@/db/leche';
 import { historialAnimal, retirosVigentes, type EventoSanidad, type Retiro } from '@/db/sanidad';
-import { categoriaLabel, formatAge, formatDate, formatLitros, formatShortDate } from '@/lib/domain';
+import { categoriaLabel, datosFaltantes, formatAge, formatDate, formatLitros, formatShortDate } from '@/lib/domain';
 import { compartirHojaDeVida } from '@/lib/reportes';
 import { Radius, Spacing, useTheme } from '@/theme';
 
@@ -50,6 +50,7 @@ export default function AnimalDetalleScreen() {
   if (animal === null) return <EmptyState icon="alert-circle" title="Animal no encontrado" />;
 
   const edad = formatAge(animal.fecha_nacimiento);
+  const faltan = datosFaltantes(animal);
   const diasConLeche = leche.filter((d) => d.litros > 0);
   const promedioLeche = diasConLeche.length
     ? diasConLeche.reduce((a, d) => a + d.litros, 0) / diasConLeche.length
@@ -132,6 +133,27 @@ export default function AnimalDetalleScreen() {
             </Text>
           </View>
         ))}
+
+        {animal.estado === 'activo' && faltan.length > 0 && (
+          <Card style={{ gap: Spacing.sm, backgroundColor: colors.surfaceAlt }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+              <Ionicons name="create-outline" size={22} color={colors.text} />
+              <Text variant="label" style={{ flex: 1 }}>
+                Le faltan datos: {faltan.join(', ')}
+              </Text>
+            </View>
+            <Text variant="caption" muted>
+              No es obligatorio. Complétalos cuando quieras.
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <BotonChico
+                title="Completar datos"
+                icon="add-circle"
+                onPress={() => router.push({ pathname: '/animal/editar/[id]', params: { id: animal.id, completar: '1' } })}
+              />
+            </View>
+          </Card>
+        )}
 
         {/* Datos rápidos */}
         <View style={{ flexDirection: 'row', gap: Spacing.sm }}>

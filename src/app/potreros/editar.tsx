@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MasDatos } from '@/components/mas-datos';
 import { NumberStepper } from '@/components/number-stepper';
 import { Button, ChipGroup, Field, Input, Text } from '@/components/ui';
 import {
@@ -110,31 +111,33 @@ export default function EditarPotreroScreen() {
           />
         </Field>
 
-        <Field label="Área (hectáreas)" hint="Opcional. Sirve para calcular la carga animal.">
-          <Input value={area} onChangeText={setArea} keyboardType="decimal-pad" placeholder="Ej: 2,5" />
-        </Field>
+        <MasDatos abierto={!!params.id} resumen="Área, pasto, días de descanso y de ocupación, notas">
+          <Field label="Área (hectáreas)" hint="Opcional. Sirve para calcular la carga animal.">
+            <Input value={area} onChangeText={setArea} keyboardType="decimal-pad" placeholder="Ej: 2,5" />
+          </Field>
 
-        <Field label="Pasto principal">
-          <ChipGroup<string>
-            value={FORRAJES_SUGERIDOS.includes(forraje) ? forraje : null}
-            onChange={(f) => setForraje(f ?? '')}
-            allowNone
-            options={FORRAJES_SUGERIDOS.map((f) => ({ value: f, label: f }))}
-          />
-          <Input value={forraje} onChangeText={setForraje} placeholder="Otro pasto" autoCapitalize="words" />
-        </Field>
+          <Field label="Pasto principal">
+            <ChipGroup<string>
+              value={FORRAJES_SUGERIDOS.includes(forraje) ? forraje : null}
+              onChange={(f) => setForraje(f ?? '')}
+              allowNone
+              options={FORRAJES_SUGERIDOS.map((f) => ({ value: f, label: f }))}
+            />
+            <Input value={forraje} onChangeText={setForraje} placeholder="Otro pasto" autoCapitalize="words" />
+          </Field>
 
-        <Field label="Días de descanso" hint="Días que el potrero debe descansar antes de volver a meter ganado.">
-          <NumberStepper value={descanso} onChange={setDescanso} min={1} max={180} suffix="días" />
-        </Field>
+          <Field label="Días de descanso" hint="Días que el potrero debe descansar antes de volver a meter ganado.">
+            <NumberStepper value={descanso} onChange={setDescanso} min={1} max={180} suffix="días" />
+          </Field>
 
-        <Field label="Días de ocupación" hint="Máximo de días que el ganado debe estar en el potrero.">
-          <NumberStepper value={ocupacion} onChange={setOcupacion} min={1} max={90} suffix="días" />
-        </Field>
+          <Field label="Días de ocupación" hint="Máximo de días que el ganado debe estar en el potrero.">
+            <NumberStepper value={ocupacion} onChange={setOcupacion} min={1} max={90} suffix="días" />
+          </Field>
 
-        <Field label="Notas">
-          <Input value={notas} onChangeText={setNotas} placeholder="Aguadas, sombra, estado de cercas…" multiline />
-        </Field>
+          <Field label="Notas">
+            <Input value={notas} onChangeText={setNotas} placeholder="Aguadas, sombra, estado de cercas…" multiline />
+          </Field>
+        </MasDatos>
 
         {params.id && <Button title="Eliminar potrero" icon="trash-outline" kind="danger" onPress={eliminar} />}
       </ScrollView>

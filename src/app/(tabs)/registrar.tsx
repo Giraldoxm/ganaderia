@@ -22,7 +22,7 @@ export default function RegistrarScreen() {
       icon: 'paw',
       modulo: 'animales',
       title: 'Nuevo animal',
-      subtitle: 'Con fotos y genealogía',
+      subtitle: 'Solo el arete y el tipo',
       onPress: () => router.push('/animal/nuevo'),
     },
     {

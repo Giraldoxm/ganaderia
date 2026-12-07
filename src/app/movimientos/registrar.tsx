@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimalMultiPicker } from '@/components/animal-multi-picker';
 import { AnimalPicker } from '@/components/animal-picker';
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
+import { MasDatos } from '@/components/mas-datos';
 import { Button, Card, ChipGroup, Field, Input, Text } from '@/components/ui';
 import { AreteDuplicadoError, listarAnimales, type Animal } from '@/db/animales';
 import {
@@ -217,6 +218,13 @@ export default function RegistrarMovimientoScreen() {
     </>
   );
 
+  const resumenOpcional =
+    tipo === 'venta'
+      ? `${contraparte ? `Comprador: ${contraparte}` : 'Comprador'} · notas`
+      : tipo === 'compra'
+        ? 'Raza, peso, precio, vendedor, notas'
+        : 'Notas';
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
@@ -236,7 +244,7 @@ export default function RegistrarMovimientoScreen() {
         </Field>
 
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
         {/* ---------- VENTA ---------- */}
@@ -303,17 +311,6 @@ export default function RegistrarMovimientoScreen() {
                 </View>
               </Field>
             )}
-            <Field label="Comprador">
-              {compradores.length > 0 && (
-                <ChipGroup<string>
-                  value={compradores.includes(contraparte) ? contraparte : null}
-                  onChange={(c) => setContraparte(c ?? '')}
-                  allowNone
-                  options={compradores.map((c) => ({ value: c, label: c }))}
-                />
-              )}
-              <Input value={contraparte} onChangeText={setContraparte} placeholder="Nombre o empresa" autoCapitalize="words" />
-            </Field>
           </>
         )}
 
@@ -339,39 +336,22 @@ export default function RegistrarMovimientoScreen() {
                 style={{ fontSize: 22 }}
               />
             </Field>
-            <Field label="Sexo">
-              <ChipGroup<Sexo>
-                value={sexo}
-                onChange={(s) => {
-                  if (!s) return;
-                  setSexo(s);
-                  if (CATEGORIAS.find((c) => c.value === categoria)?.sexo !== s) {
-                    setCategoria(CATEGORIAS.find((c) => c.sexo === s)!.value);
-                  }
-                }}
-                options={[
-                  { value: 'H', label: 'Hembra', icon: 'female', color: colors.female },
-                  { value: 'M', label: 'Macho', icon: 'male', color: colors.male },
-                ]}
-              />
-            </Field>
-            <Field label="Categoría">
+            <Field label="¿Qué animal es?">
               <ChipGroup<Categoria>
                 value={categoria}
-                onChange={(c) => c && setCategoria(c)}
-                options={CATEGORIAS.filter((c) => c.sexo === sexo).map((c) => ({ value: c.value, label: c.label }))}
+                onChange={(c) => {
+                  if (!c) return;
+                  setCategoria(c);
+                  setSexo(CATEGORIAS.find((x) => x.value === c)!.sexo);
+                }}
+                options={CATEGORIAS.map((c) => ({
+                  value: c.value,
+                  label: c.label,
+                  icon: c.sexo === 'H' ? 'female' : 'male',
+                  color: c.sexo === 'H' ? colors.female : colors.male,
+                }))}
               />
             </Field>
-            <Field label="Raza">
-              <Input value={raza} onChangeText={setRaza} placeholder="Ej: Brahman" autoCapitalize="words" />
-            </Field>
-            <Field label="Peso (kg)">
-              <Input value={pesoCompra} onChangeText={setPesoCompra} keyboardType="decimal-pad" placeholder="Ej: 240" />
-            </Field>
-            {precioFields}
-            {precioCompra !== null && (
-              <Text variant="label">Valor de este animal: {formatPesos(precioCompra)}</Text>
-            )}
             <Field label="Potrero donde llega">
               {potreros.length > 0 && (
                 <ChipGroup<string>
@@ -382,17 +362,6 @@ export default function RegistrarMovimientoScreen() {
                 />
               )}
               <Input value={potreroCompra} onChangeText={setPotreroCompra} placeholder="Potrero" autoCapitalize="words" />
-            </Field>
-            <Field label="Vendedor">
-              {vendedores.length > 0 && (
-                <ChipGroup<string>
-                  value={vendedores.includes(contraparte) ? contraparte : null}
-                  onChange={(c) => setContraparte(c ?? '')}
-                  allowNone
-                  options={vendedores.map((c) => ({ value: c, label: c }))}
-                />
-              )}
-              <Input value={contraparte} onChangeText={setContraparte} placeholder="Nombre o finca" autoCapitalize="words" />
             </Field>
           </>
         )}
@@ -459,9 +428,51 @@ export default function RegistrarMovimientoScreen() {
           </>
         )}
 
-        <Field label="Notas">
-          <Input value={notas} onChangeText={setNotas} placeholder="Observaciones" multiline />
-        </Field>
+        <MasDatos abierto={!!error && /peso/i.test(error) && tipo === 'compra'} resumen={resumenOpcional}>
+          {tipo === 'venta' && (
+            <>
+              <Field label="Comprador">
+                {compradores.length > 0 && (
+                  <ChipGroup<string>
+                    value={compradores.includes(contraparte) ? contraparte : null}
+                    onChange={(c) => setContraparte(c ?? '')}
+                    allowNone
+                    options={compradores.map((c) => ({ value: c, label: c }))}
+                  />
+                )}
+                <Input value={contraparte} onChangeText={setContraparte} placeholder="Nombre o empresa" autoCapitalize="words" />
+              </Field>
+            </>
+          )}
+          {tipo === 'compra' && (
+            <>
+              <Field label="Raza">
+                <Input value={raza} onChangeText={setRaza} placeholder="Ej: Brahman" autoCapitalize="words" />
+              </Field>
+              <Field label="Peso (kg)">
+                <Input value={pesoCompra} onChangeText={setPesoCompra} keyboardType="decimal-pad" placeholder="Ej: 240" />
+              </Field>
+              {precioFields}
+              {precioCompra !== null && (
+                <Text variant="label">Valor de este animal: {formatPesos(precioCompra)}</Text>
+              )}
+              <Field label="Vendedor">
+                {vendedores.length > 0 && (
+                  <ChipGroup<string>
+                    value={vendedores.includes(contraparte) ? contraparte : null}
+                    onChange={(c) => setContraparte(c ?? '')}
+                    allowNone
+                    options={vendedores.map((c) => ({ value: c, label: c }))}
+                  />
+                )}
+                <Input value={contraparte} onChangeText={setContraparte} placeholder="Nombre o finca" autoCapitalize="words" />
+              </Field>
+            </>
+          )}
+          <Field label="Notas">
+            <Input value={notas} onChangeText={setNotas} placeholder="Observaciones" multiline />
+          </Field>
+        </MasDatos>
       </ScrollView>
 
       <View

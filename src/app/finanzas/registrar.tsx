@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
+import { MasDatos } from '@/components/mas-datos';
 import { Button, ChipGroup, Field, Input, Text } from '@/components/ui';
 import {
   actualizarTransaccion,
@@ -134,12 +135,14 @@ export default function RegistrarFinanzaScreen() {
         </Field>
 
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
-        <Field label="Descripción" hint="Opcional. Ej: 10 bultos de concentrado, jornal de Pedro">
-          <Input value={descripcion} onChangeText={setDescripcion} placeholder="Detalle" />
-        </Field>
+        <MasDatos abierto={!!descripcion} resumen="Descripción">
+          <Field label="Descripción" hint="Opcional. Ej: 10 bultos de concentrado, jornal de Pedro">
+            <Input value={descripcion} onChangeText={setDescripcion} placeholder="Detalle" />
+          </Field>
+        </MasDatos>
 
         {params.id && <Button title="Eliminar registro" icon="trash-outline" kind="danger" onPress={eliminar} />}
       </ScrollView>

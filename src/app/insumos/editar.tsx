@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/date-field';
-import { Button, Card, ChipGroup, Field, Input, Text } from '@/components/ui';
+import { MasDatos } from '@/components/mas-datos';
+import { Button, ChipGroup, Field, Input, Text } from '@/components/ui';
 import {
   actualizarInsumo,
   crearInsumo,
@@ -127,47 +128,51 @@ export default function EditarInsumoScreen() {
           />
         </Field>
 
-        <Field label="Unidad" required>
-          <ChipGroup<string>
-            scroll
-            value={UNIDADES.includes(unidad) ? unidad : null}
-            onChange={(u) => u && setUnidad(u)}
-            options={UNIDADES.map((u) => ({ value: u, label: u }))}
-          />
-          <Input value={unidad} onChangeText={setUnidad} placeholder="Otra unidad" autoCapitalize="none" />
-        </Field>
-
-        <Field label="Stock mínimo" hint="Opcional. Cuando quede esta cantidad o menos, te avisamos para comprar.">
-          <Input value={minimo} onChangeText={setMinimo} keyboardType="decimal-pad" placeholder={`Ej: 10 ${unidad}`} />
-        </Field>
-
         {!editando && (
-          <Card style={{ gap: Spacing.lg }}>
-            <Text variant="heading">Existencia inicial</Text>
-            <Field label={`Cantidad (${unidad || 'unidad'})`} hint="Lo que tienes hoy en bodega. Opcional.">
-              <Input value={cantidad} onChangeText={setCantidad} keyboardType="decimal-pad" placeholder="0" />
-            </Field>
-            <Field label="Valor pagado" hint={costoNum && !Number.isNaN(costoNum) ? `${formatPesos(costoNum)} · se registra como gasto de hoy en Finanzas` : 'Opcional. Si lo escribes, se registra como gasto.'}>
-              <Input
-                value={costo}
-                onChangeText={setCosto}
-                onBlur={() => {
-                  const n = parsePesos(costo);
-                  if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
-                }}
-                keyboardType="number-pad"
-                placeholder="$ 0"
-              />
-            </Field>
-            <Field label="Vence">
-              <DateField value={vencimiento} onChange={setVencimiento} placeholder="Sin fecha de vencimiento" maximumDate={FUTURO} />
-            </Field>
-          </Card>
+          <Field label={`¿Cuánto tienes hoy? (${unidad || 'unidad'})`} hint="Lo que hay en bodega. Opcional.">
+            <Input value={cantidad} onChangeText={setCantidad} keyboardType="decimal-pad" placeholder="0" />
+          </Field>
         )}
 
-        <Field label="Notas">
-          <Input value={notas} onChangeText={setNotas} placeholder="Proveedor, dónde se guarda, refrigeración…" multiline />
-        </Field>
+        <MasDatos abierto={editando || (!!error && !unidad.trim())} resumen="Unidad, stock mínimo, valor pagado, vencimiento, notas">
+          <Field label="Unidad" required>
+            <ChipGroup<string>
+              scroll
+              value={UNIDADES.includes(unidad) ? unidad : null}
+              onChange={(u) => u && setUnidad(u)}
+              options={UNIDADES.map((u) => ({ value: u, label: u }))}
+            />
+            <Input value={unidad} onChangeText={setUnidad} placeholder="Otra unidad" autoCapitalize="none" />
+          </Field>
+
+          <Field label="Stock mínimo" hint="Opcional. Cuando quede esta cantidad o menos, te avisamos para comprar.">
+            <Input value={minimo} onChangeText={setMinimo} keyboardType="decimal-pad" placeholder={`Ej: 10 ${unidad}`} />
+          </Field>
+
+          {!editando && (
+            <>
+                <Field label="Valor pagado" hint={costoNum && !Number.isNaN(costoNum) ? `${formatPesos(costoNum)} · se registra como gasto de hoy en Finanzas` : 'Opcional. Si lo escribes, se registra como gasto.'}>
+                  <Input
+                    value={costo}
+                    onChangeText={setCosto}
+                    onBlur={() => {
+                      const n = parsePesos(costo);
+                      if (n !== null && !Number.isNaN(n)) setCosto(Math.round(n).toLocaleString('es-CO'));
+                    }}
+                    keyboardType="number-pad"
+                    placeholder="$ 0"
+                  />
+                </Field>
+                <Field label="Vence">
+                  <DateField value={vencimiento} onChange={setVencimiento} placeholder="Sin fecha de vencimiento" maximumDate={FUTURO} />
+                </Field>
+            </>
+          )}
+
+          <Field label="Notas">
+            <Input value={notas} onChangeText={setNotas} placeholder="Proveedor, dónde se guarda, refrigeración…" multiline />
+          </Field>
+        </MasDatos>
 
         {editando && <Button title="Eliminar insumo" icon="trash-outline" kind="danger" onPress={eliminar} />}
       </ScrollView>

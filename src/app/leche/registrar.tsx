@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
 import { Button, ChipGroup, EmptyState, Field, Input, Text } from '@/components/ui';
 import {
   guardarOrdeno,
@@ -16,6 +16,7 @@ import {
 } from '@/db/leche';
 import { retirosLecheMap } from '@/db/sanidad';
 import { formatLitros, formatShortDate, parseNumero, today, TURNOS, type Turno } from '@/lib/domain';
+import { recordado, recordar } from '@/lib/recordar';
 import { Fonts, Radius, Spacing, TouchMin, useTheme } from '@/theme';
 
 type Modo = 'vaca' | 'total';
@@ -38,6 +39,14 @@ export default function RegistrarLecheScreen() {
   const [saving, setSaving] = useState(false);
   const inputs = useRef<Record<string, TextInputInstance | null>>({});
 
+  // Turno: el que viene de la pantalla anterior, o el último usado.
+  useEffect(() => {
+    if (params.turno) return;
+    recordado(db, 'leche_turno').then((t) => {
+      if (t && TURNOS.some((x) => x.value === t)) setTurno(t as Turno);
+    });
+  }, [db, params.turno]);
+
   // Cargar lo ya registrado para esta fecha y turno.
   useEffect(() => {
     let cancel = false;
@@ -53,7 +62,9 @@ export default function RegistrarLecheScreen() {
       setValores(Object.fromEntries(lista.map((v) => [v.id, fmtInput(v.litros)])));
       setTotal(fmtInput(tot));
       setRetiros(ret);
-      if (m) setModo(m);
+      // Si ya hay registro, se usa su forma; si no, la última que usó la persona.
+      const ultimoModo = m ?? ((await recordado(db, 'leche_modo')) as Modo | null);
+      if (!cancel && ultimoModo) setModo(ultimoModo);
     })();
     return () => {
       cancel = true;
@@ -88,6 +99,7 @@ export default function RegistrarLecheScreen() {
         }
         await guardarOrdeno(db, fecha, turno, { modo: 'total', total: n });
       }
+      await Promise.all([recordar(db, 'leche_turno', turno), recordar(db, 'leche_modo', modo)]);
       router.back();
     } finally {
       setSaving(false);
@@ -100,7 +112,7 @@ export default function RegistrarLecheScreen() {
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xl, paddingBottom: 140 }}
         keyboardShouldPersistTaps="handled">
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
         <Field label="Ordeño">

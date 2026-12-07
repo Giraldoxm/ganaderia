@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DateField } from '@/components/date-field';
+import { FechaRapida } from '@/components/fecha-rapida';
 import { Button, ChipGroup, EmptyState, Field, Input, Text } from '@/components/ui';
 import { animalesConPeso, guardarPesajes, type AnimalPeso } from '@/db/pesajes';
 import { CATEGORIAS, categoriaLabel, formatShortDate, parseNumero, today, type Categoria } from '@/lib/domain';
@@ -84,7 +84,7 @@ export default function RegistrarPesajeScreen() {
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xl, paddingBottom: 140 }}
         keyboardShouldPersistTaps="handled">
         <Field label="Fecha">
-          <DateField value={fecha} onChange={(v) => v && setFecha(v)} clearable={false} />
+          <FechaRapida value={fecha} onChange={setFecha} />
         </Field>
 
         <Field label="Tipo de pesaje">
