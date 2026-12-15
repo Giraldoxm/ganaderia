@@ -1,0 +1,222 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Constants from 'expo-constants';
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AjustesActualizaciones } from '@/components/actualizaciones';
+import { AjustesNotificaciones } from '@/components/ajustes-notificaciones';
+import { GradientBackground } from '@/components/gradient';
+import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
+import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
+import { Fonts, Radius, Spacing, useTheme, type Modulo } from '@/theme';
+
+type Ruta = '/leche' | '/sanidad' | '/reproduccion' | '/respaldo' | '/pesajes' | '/movimientos' | '/finanzas' | '/tablero' | '/reportes';
+
+function Opcion({
+  icon,
+  title,
+  subtitle,
+  href,
+  modulo,
+  ultima,
+}: {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  href?: Ruta;
+  modulo?: Modulo;
+  ultima?: boolean;
+}) {
+  const { colors, modulos } = useTheme();
+  const m = modulo ? modulos[modulo] : { color: colors.textMuted, soft: colors.surfaceAlt };
+  return (
+    <Pressable
+      onPress={href ? () => router.push(href) : undefined}
+      disabled={!href}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.lg,
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.lg,
+        opacity: href ? 1 : 0.55,
+        backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
+        borderBottomWidth: ultima ? 0 : 1,
+        borderBottomColor: colors.border,
+      })}>
+      <IconBadge name={icon} color={m.color} background={m.soft} />
+      <View style={{ flex: 1 }}>
+        <Text variant="label" style={{ fontSize: 16 }}>
+          {title}
+        </Text>
+        <Text variant="caption" muted>
+          {subtitle}
+        </Text>
+      </View>
+      {href ? (
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      ) : (
+        <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
+          <Text variant="caption" muted style={{ fontSize: 11 }}>
+            Pronto
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export default function MasScreen() {
+  const db = useSQLiteContext();
+  const { colors, isDark } = useTheme();
+  const [finca, setFinca] = useState('');
+  const [editando, setEditando] = useState(false);
+  const [borrador, setBorrador] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      getConfig(db, CONFIG_NOMBRE_FINCA).then((v) => setFinca(v ?? ''));
+    }, [db])
+  );
+
+  const guardarNombre = async () => {
+    const v = borrador.trim();
+    await setConfig(db, CONFIG_NOMBRE_FINCA, v);
+    setFinca(v);
+    setEditando(false);
+  };
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+        <Aparecer>
+          <Text variant="title">Más</Text>
+        </Aparecer>
+
+        {/* ---------- Mi finca ---------- */}
+        <Aparecer index={1}>
+          <View style={{ borderRadius: Radius.xl, overflow: 'hidden', padding: Spacing.xl, gap: Spacing.md }}>
+            <GradientBackground from={isDark ? colors.primaryDeep : colors.primary} to={isDark ? '#0B1220' : colors.primaryDeep} />
+            <Ionicons
+              name="leaf"
+              size={140}
+              color="#FFFFFF"
+              style={{ position: 'absolute', right: -24, bottom: -30, opacity: 0.08, transform: [{ rotate: '20deg' }] }}
+            />
+            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+              Mi finca
+            </Text>
+            {editando ? (
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
+                <TextInput
+                  value={borrador}
+                  onChangeText={setBorrador}
+                  autoFocus
+                  placeholder="Nombre de la finca"
+                  placeholderTextColor="rgba(255,255,255,0.6)"
+                  autoCapitalize="words"
+                  returnKeyType="done"
+                  onSubmitEditing={guardarNombre}
+                  style={{
+                    flex: 1,
+                    minHeight: 48,
+                    borderRadius: Radius.md,
+                    backgroundColor: 'rgba(255,255,255,0.18)',
+                    color: '#FFFFFF',
+                    paddingHorizontal: Spacing.md,
+                    fontFamily: Fonts.bold,
+                    fontSize: 20,
+                  }}
+                />
+                <Pressable
+                  onPress={guardarNombre}
+                  accessibilityLabel="Guardar nombre"
+                  style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="checkmark" size={26} color={colors.primary} />
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable
+                onPress={() => {
+                  setBorrador(finca);
+                  setEditando(true);
+                }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                <Text color="#FFFFFF" style={{ fontFamily: Fonts.extrabold, fontSize: 26, flexShrink: 1 }} numberOfLines={2}>
+                  {finca || 'Ponle nombre a tu finca'}
+                </Text>
+                <Ionicons name="create-outline" size={20} color="#FFFFFF" style={{ opacity: 0.85 }} />
+              </Pressable>
+            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="cloud-offline" size={14} color="#FFFFFF" style={{ opacity: 0.85 }} />
+              <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+                Funciona sin internet · datos guardados en este celular
+              </Text>
+            </View>
+          </View>
+        </Aparecer>
+
+        {/* ---------- Módulos ---------- */}
+        <Aparecer index={2}>
+          <SectionHeader title="Módulos" />
+        </Aparecer>
+        <Aparecer index={3}>
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Opcion icon="analytics" modulo="animales" title="Tablero de decisiones" subtitle="Metas, vacas para revisar y mejores vacas" href="/tablero" />
+            <Opcion icon="wallet" modulo="finanzas" title="Finanzas" subtitle="Balance, gastos, ingresos y precio de la leche" href="/finanzas" />
+            <Opcion icon="water" modulo="leche" title="Leche" subtitle="Producción y ordeños" href="/leche" />
+            <Opcion icon="heart" modulo="reproduccion" title="Reproducción" subtitle="Servicios, preñez, partos y secado" href="/reproduccion" />
+            <Opcion icon="medkit" modulo="sanidad" title="Sanidad" subtitle="Vacunas, purgas, tratamientos y retiros" href="/sanidad" />
+            <Opcion icon="scale" modulo="pesajes" title="Pesajes" subtitle="Peso y ganancia diaria" href="/pesajes" />
+            <Opcion
+              icon="swap-horizontal"
+              modulo="movimientos"
+              title="Movimientos"
+              subtitle="Ventas, compras, muertes y traslados"
+              href="/movimientos"
+              ultima
+            />
+          </Card>
+        </Aparecer>
+
+        <Aparecer index={4}>
+          <SectionHeader title="Datos" />
+        </Aparecer>
+        <Aparecer index={5}>
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Opcion icon="document-text" modulo="movimientos" title="Reportes PDF" subtitle="Informe mensual, inventario, sanitario, hoja de vida" href="/reportes" />
+            <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
+          </Card>
+        </Aparecer>
+
+        <Aparecer index={6}>
+          <SectionHeader title="Notificaciones" />
+        </Aparecer>
+        <Aparecer index={6}>
+          <AjustesNotificaciones />
+        </Aparecer>
+        <Aparecer index={6}>
+          <AjustesActualizaciones />
+        </Aparecer>
+
+        <Aparecer index={7}>
+          <SectionHeader title="Próximamente" />
+        </Aparecer>
+        <Aparecer index={7}>
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Opcion icon="map" title="Potreros" subtitle="Rotación y ocupación" />
+            <Opcion icon="cube" title="Insumos" subtitle="Inventario de vacunas, sal, concentrado" ultima />
+          </Card>
+        </Aparecer>
+
+        <Text variant="caption" muted style={{ textAlign: 'center', marginTop: Spacing.sm }}>
+          Ganadería · versión {Constants.expoConfig?.version ?? '1.0.0'}
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
