@@ -45,7 +45,14 @@ export async function tomarFotos(origen: 'camara' | 'galeria'): Promise<string[]
   const res =
     origen === 'camara'
       ? await ImagePicker.launchCameraAsync(opciones)
-      : await ImagePicker.launchImageLibraryAsync({ ...opciones, allowsMultipleSelection: true, selectionLimit: 6 });
+      : await ImagePicker.launchImageLibraryAsync({
+          ...opciones,
+          allowsMultipleSelection: true,
+          selectionLimit: 6,
+          // Android: abre el selector de archivos del celular (con acceso a la Galería)
+          // en lugar del selector de fotos de Google.
+          legacy: true,
+        });
   if (res.canceled) return [];
 
   const archivos: string[] = [];

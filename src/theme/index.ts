@@ -1,4 +1,4 @@
-import { useColorScheme, type ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 /**
  * Paleta B "Campo moderno".
@@ -14,12 +14,12 @@ const light = {
   accent: '#F59E0B',
   accentSoft: '#FEF3C7',
   onAccent: '#451A03',
-  background: '#F2F6F5', // gris con un leve tono verde: las tarjetas blancas resaltan
+  background: '#D5F2E6', // verde menta: las tarjetas blancas resaltan
   surface: '#FFFFFF',
-  surfaceAlt: '#EEF3F2',
-  border: '#E3EAE8',
+  surfaceAlt: '#E9F6F1',
+  border: '#C3E3D7',
   text: '#0F172A',
-  textMuted: '#5B6B7A',
+  textMuted: '#4F5F6D',
   danger: '#DC2626',
   dangerSoft: '#FEE2E2',
   success: '#16A34A',
@@ -91,9 +91,14 @@ export const Radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 /** Tamaño mínimo de toque: se usa con manos sucias o guantes. */
 export const TouchMin = 52;
 
+/**
+ * La app usa siempre el diseño claro con fondo verde menta, sin importar el modo
+ * claro/oscuro del celular, para que se vea igual en todos los equipos.
+ */
+const MODO_OSCURO: boolean = false;
+
 export function useTheme() {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const isDark = MODO_OSCURO;
   /** Sombra suave para tarjetas (en modo oscuro se usa el borde en su lugar). */
   const shadow: ViewStyle = isDark
     ? {}

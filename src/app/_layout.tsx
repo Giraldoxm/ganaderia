@@ -10,12 +10,17 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { Appearance, Platform } from 'react-native';
 
 import { migrate } from '@/db/migrations';
 import { Fonts, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+// Diálogos, calendario y teclado también en claro, aunque el celular esté en modo oscuro.
+if (Platform.OS !== 'web') Appearance.setColorScheme('light');
 
 export default function RootLayout() {
   const { colors, isDark } = useTheme();
@@ -26,6 +31,11 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
   });
+
+  // Fondo de la ventana: evita destellos blancos al cambiar de pantalla o abrir el teclado.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
+  }, [colors.background]);
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
