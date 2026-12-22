@@ -167,3 +167,26 @@ export const TIPOS_SANIDAD: {
 export function tipoSanidad(t: string) {
   return TIPOS_SANIDAD.find((x) => x.value === t) ?? TIPOS_SANIDAD[TIPOS_SANIDAD.length - 1];
 }
+
+/**
+ * Datos que le faltan a un animal y que vale la pena completar (en orden de importancia).
+ * Madre y padre solo cuentan si nació en la finca (de uno comprado casi nunca se saben).
+ */
+export function datosFaltantes(a: {
+  raza: string | null;
+  fecha_nacimiento: string | null;
+  origen: string;
+  madre_id: string | null;
+  padre: string | null;
+  foto?: string | null;
+}): string[] {
+  const faltan: string[] = [];
+  if (!a.foto) faltan.push('foto');
+  if (!a.raza?.trim()) faltan.push('raza');
+  if (!a.fecha_nacimiento) faltan.push('fecha de nacimiento');
+  if (a.origen === 'nacido') {
+    if (!a.madre_id) faltan.push('madre');
+    if (!a.padre?.trim()) faltan.push('padre');
+  }
+  return faltan;
+}

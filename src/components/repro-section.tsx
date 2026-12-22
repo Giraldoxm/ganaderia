@@ -2,10 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { EstadoReproBadge } from '@/components/repro-items';
-import { Card, IconBadge, SectionHeader, Text } from '@/components/ui';
+import { Card, IconBadge, SectionHeader, Text, BotonChico } from '@/components/ui';
 import { eliminarEventoRepro, estadoDeAnimal, eventosDeAnimal } from '@/db/reproduccion';
 import { formatDate, formatRelativo } from '@/lib/domain';
 import { tipoRepro, type EstadoRepro, type EventoRepro } from '@/lib/reproduccion';
@@ -73,15 +73,7 @@ export function ReproSection({ animalId }: { animalId: string }) {
       <SectionHeader
         title="Reproducción"
         action={
-          <Pressable
-            onPress={() => router.push({ pathname: '/reproduccion/registrar', params: { animalId } })}
-            hitSlop={12}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Ionicons name="add" size={20} color={colors.primary} />
-            <Text variant="label" color={colors.primary}>
-              Registrar
-            </Text>
-          </Pressable>
+          <BotonChico icon="add" title="Registrar" onPress={() => router.push({ pathname: '/reproduccion/registrar', params: { animalId } })} />
         }
       />
 

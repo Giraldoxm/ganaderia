@@ -1,5 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Fotos de animales. En la base de datos solo se guarda el NOMBRE del archivo
@@ -38,7 +39,7 @@ export async function fotosDeAnimal(db: SQLiteDatabase, animalId: string) {
 export async function agregarFotos(db: SQLiteDatabase, animalId: string, archivos: string[]) {
   if (archivos.length === 0) return;
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const hay = await txn.getFirstAsync<{ n: number }>(
       'SELECT COUNT(*) AS n FROM fotos WHERE animal_id = ? AND deleted_at IS NULL',
       animalId
@@ -63,7 +64,7 @@ export async function agregarFotos(db: SQLiteDatabase, animalId: string, archivo
 /** Borra (lógicamente) una foto. Si era la principal, la siguiente pasa a serlo. */
 export async function eliminarFoto(db: SQLiteDatabase, fotoId: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const f = await txn.getFirstAsync<Foto>('SELECT * FROM fotos WHERE id = ?', fotoId);
     if (!f) return;
     await txn.runAsync('UPDATE fotos SET deleted_at = ?, principal = 0, updated_at = ? WHERE id = ?', ts, ts, fotoId);
@@ -79,7 +80,7 @@ export async function eliminarFoto(db: SQLiteDatabase, fotoId: string) {
 
 export async function marcarPrincipal(db: SQLiteDatabase, fotoId: string) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const f = await txn.getFirstAsync<Foto>('SELECT * FROM fotos WHERE id = ?', fotoId);
     if (!f) return;
     await txn.runAsync(

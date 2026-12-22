@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import { createElement, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
@@ -24,6 +24,27 @@ export function DateField({
   const { colors } = useTheme();
   const [iosOpen, setIosOpen] = useState(false);
   const current = value ? parseISODate(value) : new Date();
+
+  if (Platform.OS === 'web') {
+    // En el computador: el selector de fecha del navegador.
+    return createElement('input', {
+      type: 'date',
+      value: value ?? '',
+      max: toISODate(maximumDate),
+      onChange: (e: { target: { value: string } }) => onChange(e.target.value || null),
+      style: {
+        minHeight: TouchMin,
+        borderRadius: Radius.md,
+        border: `1.5px solid ${colors.border}`,
+        backgroundColor: colors.surface,
+        color: colors.text,
+        padding: `0 ${Spacing.lg}px`,
+        fontFamily: Fonts.medium,
+        fontSize: 18,
+        colorScheme: 'light',
+      },
+    });
+  }
 
   const open = () => {
     if (Platform.OS === 'android') {

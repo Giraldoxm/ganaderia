@@ -4,6 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Animal } from '@/db/animales';
 import { addDays, today, type Categoria } from '@/lib/domain';
 import { resumirPesajes, type Pesaje, type ResumenPeso, type TipoPesaje } from '@/lib/pesajes';
+import { transaccion } from '@/db/transaccion';
 
 const now = () => new Date().toISOString();
 
@@ -18,7 +19,7 @@ export async function guardarPesajes(
   pesos: Record<string, number | null>
 ) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     for (const [animalId, peso] of Object.entries(pesos)) {
       const prev = await txn.getFirstAsync<{ id: string; peso_kg: number; tipo: string }>(
         'SELECT id, peso_kg, tipo FROM pesajes WHERE animal_id = ? AND fecha = ? AND deleted_at IS NULL',

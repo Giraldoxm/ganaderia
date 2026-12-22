@@ -1,10 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Linking, Pressable, Switch, View } from 'react-native';
+import { Alert, Linking, Switch, View } from 'react-native';
 
-import { Card, ChipGroup, IconBadge, Text } from '@/components/ui';
+import { Card, ChipGroup, IconBadge, Text, BotonChico } from '@/components/ui';
 import {
   guardarPreferencias,
   HORAS_NOTIF,
@@ -55,7 +54,7 @@ export function AjustesNotificaciones() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.lg }}>
         <IconBadge name="notifications" color={modulos.reproduccion.color} background={modulos.reproduccion.soft} />
         <View style={{ flex: 1 }}>
-          <Text variant="label" style={{ fontSize: 16 }}>
+          <Text variant="label">
             Recordatorios diarios
           </Text>
           <Text variant="caption" muted>
@@ -92,15 +91,7 @@ export function AjustesNotificaciones() {
                   ? 'No hay tareas en los próximos 30 días.'
                   : `${programadas} ${programadas === 1 ? 'día con aviso' : 'días con aviso'} en los próximos 30 días.`}
             </Text>
-            <Pressable
-              onPress={() => notificacionDePrueba()}
-              hitSlop={8}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Ionicons name="paper-plane-outline" size={16} color={colors.primary} />
-              <Text variant="label" color={colors.primary}>
-                Probar
-              </Text>
-            </Pressable>
+            <BotonChico icon="paper-plane-outline" title="Probar" onPress={() => notificacionDePrueba()} />
           </View>
         </>
       )}

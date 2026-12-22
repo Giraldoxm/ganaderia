@@ -2,6 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import {
   CONFIG_ULTIMO_RESPALDO,
@@ -123,6 +124,7 @@ async function guardarCopiaLocal(db: SQLiteDatabase, prefijo: string) {
  * pero NO contra perder el celular: para eso está la copia externa.
  */
 export async function respaldoAutomaticoDiario(db: SQLiteDatabase) {
+  if (Platform.OS === 'web') return; // en el computador, la nube es la copia
   const ultimo = await getConfig(db, CONFIG_ULTIMO_AUTO);
   if (ultimo === today()) return;
   const hayDatos = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM animales');

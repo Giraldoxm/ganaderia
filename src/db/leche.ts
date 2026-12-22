@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { VACA_SECA_SQL } from '@/db/reproduccion';
 import { addDays, today, type Turno } from '@/lib/domain';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Producción de leche.
@@ -82,7 +83,7 @@ export async function guardarOrdeno(
   data: { modo: 'vaca'; litrosPorVaca: Record<string, number | null> } | { modo: 'total'; total: number | null }
 ) {
   const ts = now();
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     const existentes = await txn.getAllAsync<{ id: string; animal_id: string | null; litros: number }>(
       `SELECT id, animal_id, litros FROM ordenos
        WHERE fecha = ? AND turno = ? AND deleted_at IS NULL`,

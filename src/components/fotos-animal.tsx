@@ -1,13 +1,12 @@
-import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { BotonesAgregarFoto, MiniaturasFotos, VisorFotos, type FotoItem } from '@/components/fotos';
+import { FotoImagen } from '@/components/foto-imagen';
 import { Text } from '@/components/ui';
 import { agregarFotos, eliminarFoto, fotosDeAnimal, marcarPrincipal } from '@/db/fotos';
-import { fotoUri } from '@/lib/fotos-archivos';
 import { Radius, Spacing, useTheme } from '@/theme';
 
 /** Fotos en la ficha del animal: foto grande, miniaturas, visor y agregar al instante. */
@@ -45,8 +44,8 @@ export function FotosAnimal({ animalId }: { animalId: string }) {
     <View style={{ gap: Spacing.sm }}>
       {principal ? (
         <Pressable onPress={() => setVisor(0)}>
-          <Image
-            source={{ uri: fotoUri(principal.archivo) }}
+          <FotoImagen
+            archivo={principal.archivo}
             style={{ width: '100%', height: 240, borderRadius: Radius.lg, backgroundColor: colors.surfaceAlt }}
             contentFit="cover"
             transition={150}

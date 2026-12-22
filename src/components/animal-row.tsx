@@ -1,11 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
 
+import { FotoImagen } from '@/components/foto-imagen';
 import { Text } from '@/components/ui';
 import type { Animal } from '@/db/animales';
 import { categoriaLabel, formatAge } from '@/lib/domain';
-import { fotoUri } from '@/lib/fotos-archivos';
 import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 
 export function AreteBadge({ arete, sexo, size = 'md' }: { arete: string; sexo: 'H' | 'M'; size?: 'md' | 'lg' }) {
@@ -115,8 +114,8 @@ function FotoArete({ archivo, arete }: { archivo: string; arete: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ width: 60, height: 60 }}>
-      <Image
-        source={{ uri: fotoUri(archivo) }}
+      <FotoImagen
+        archivo={archivo}
         style={{ width: 60, height: 60, borderRadius: Radius.md, backgroundColor: colors.surfaceAlt }}
         contentFit="cover"
         recyclingKey={archivo}

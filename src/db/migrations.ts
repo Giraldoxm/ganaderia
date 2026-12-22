@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { transaccion } from '@/db/transaccion';
 
 /**
  * Migraciones de la base de datos local.
@@ -189,6 +190,115 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX idx_precios_leche_desde ON precios_leche (desde);
   `,
+
+  // 9 — Potreros y sus labores. Los animales se enlazan por NOMBRE (animales.potrero), igual que
+  // los traslados, para que los datos anteriores sigan funcionando sin conversión.
+  `
+  CREATE TABLE potreros (
+    id TEXT PRIMARY KEY NOT NULL,
+    nombre TEXT NOT NULL,
+    area_ha REAL CHECK (area_ha IS NULL OR area_ha > 0),
+    forraje TEXT,                    -- pasto principal
+    dias_descanso INTEGER CHECK (dias_descanso IS NULL OR dias_descanso > 0),   -- meta de descanso
+    dias_ocupacion INTEGER CHECK (dias_ocupacion IS NULL OR dias_ocupacion > 0), -- máximo de ocupación
+    notas TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX idx_potreros_nombre ON potreros (nombre COLLATE NOCASE);
+
+  CREATE TABLE potrero_labores (
+    id TEXT PRIMARY KEY NOT NULL,
+    potrero_id TEXT NOT NULL REFERENCES potreros(id),
+    fecha TEXT NOT NULL,
+    tipo TEXT NOT NULL CHECK (tipo IN ('fertilizacion', 'fumigacion', 'limpieza', 'siembra', 'cercas', 'otro')),
+    descripcion TEXT,
+    costo REAL CHECK (costo IS NULL OR costo > 0),
+    finanza_id TEXT,                 -- gasto creado en finanzas por el costo
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX idx_potrero_labores_potrero ON potrero_labores (potrero_id, fecha);
+  `,
+
+  // 10 — Insumos (inventario). El stock no se guarda: se calcula sumando los movimientos.
+  `
+  CREATE TABLE insumos (
+    id TEXT PRIMARY KEY NOT NULL,
+    nombre TEXT NOT NULL,
+    categoria TEXT NOT NULL CHECK (categoria IN ('vacuna', 'medicamento', 'alimento', 'sal', 'fertilizante', 'semen', 'otro')),
+    unidad TEXT NOT NULL,
+    stock_minimo REAL CHECK (stock_minimo IS NULL OR stock_minimo >= 0),
+    notas TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+
+  CREATE TABLE insumo_movimientos (
+    id TEXT PRIMARY KEY NOT NULL,
+    insumo_id TEXT NOT NULL REFERENCES insumos(id),
+    fecha TEXT NOT NULL,
+    tipo TEXT NOT NULL CHECK (tipo IN ('entrada', 'salida', 'ajuste')),
+    -- entrada/salida: positiva · ajuste (conteo físico): la diferencia, con signo
+    cantidad REAL NOT NULL CHECK ((tipo = 'ajuste' AND cantidad <> 0) OR cantidad > 0),
+    costo REAL CHECK (costo IS NULL OR costo > 0),   -- entrada: valor total pagado (COP)
+    vencimiento TEXT,                                 -- entrada: vencimiento del lote
+    origen TEXT NOT NULL DEFAULT 'manual' CHECK (origen IN ('manual', 'sanidad', 'reproduccion')),
+    origen_id TEXT,                                   -- evento que generó el consumo
+    finanza_id TEXT,                                  -- gasto creado en finanzas por la compra
+    notas TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX idx_insumo_mov_insumo ON insumo_movimientos (insumo_id, fecha);
+  CREATE INDEX idx_insumo_mov_origen ON insumo_movimientos (origen, origen_id);
+  `,
+
+  // 11 — Sincronización con la nube: cola de filas cambiadas por subir.
+  // Los triggers anotan TODO cambio (formularios, restaurar copia…), salvo los que llegan de la
+  // nube (sync_bandera.aplicando = 1), para no devolverlos. Tablas locales: no se sincronizan ni van
+  // en los respaldos (por eso `seq` puede ser autoincremental). Si se agrega una tabla de datos
+  // nueva, su migración debe crear también sus dos triggers.
+  `
+  CREATE TABLE sync_cola (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    tabla TEXT NOT NULL,
+    fila_id TEXT NOT NULL
+  );
+  CREATE TABLE sync_bandera (aplicando INTEGER NOT NULL);
+  INSERT INTO sync_bandera (aplicando) VALUES (0);
+  ${[
+    'animales',
+    'ordenos',
+    'sanidad_eventos',
+    'sanidad_animales',
+    'reproduccion_eventos',
+    'pesajes',
+    'movimientos',
+    'fotos',
+    'finanzas',
+    'precios_leche',
+    'potreros',
+    'potrero_labores',
+    'insumos',
+    'insumo_movimientos',
+  ]
+    .map((t) =>
+      ['INSERT', 'UPDATE']
+        .map(
+          (op) => `
+  CREATE TRIGGER ${t}_sync_${op.toLowerCase()} AFTER ${op} ON ${t}
+  WHEN (SELECT aplicando FROM sync_bandera) = 0
+  BEGIN INSERT INTO sync_cola (tabla, fila_id) VALUES ('${t}', NEW.id); END;`
+        )
+        .join('')
+    )
+    .join('\n')}
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
@@ -200,7 +310,7 @@ export async function migrate(db: SQLiteDatabase) {
 
   while (version < MIGRATIONS.length) {
     const sql = MIGRATIONS[version];
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await transaccion(db, async (txn) => {
       await txn.execAsync(sql);
       await txn.execAsync(`PRAGMA user_version = ${version + 1}`);
     });

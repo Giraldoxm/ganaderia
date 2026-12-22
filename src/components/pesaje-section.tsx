@@ -1,11 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { LineChart } from '@/components/line-chart';
-import { Card, SectionHeader, Text } from '@/components/ui';
+import { Card, SectionHeader, Text, BotonChico } from '@/components/ui';
 import { eliminarPesaje, pesajesDeAnimal } from '@/db/pesajes';
 import { formatDate } from '@/lib/domain';
 import { formatGdp, formatKg, gdp, resumirPesajes, tipoPesajeLabel, type Pesaje } from '@/lib/pesajes';
@@ -40,15 +39,7 @@ export function PesajeSection({ animalId }: { animalId: string }) {
       <SectionHeader
         title="Peso"
         action={
-          <Pressable
-            onPress={() => router.push({ pathname: '/pesajes/registrar', params: { animalId } })}
-            hitSlop={12}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Ionicons name="add" size={20} color={colors.primary} />
-            <Text variant="label" color={colors.primary}>
-              Pesar
-            </Text>
-          </Pressable>
+          <BotonChico icon="add" title="Pesar" onPress={() => router.push({ pathname: '/pesajes/registrar', params: { animalId } })} />
         }
       />
 
