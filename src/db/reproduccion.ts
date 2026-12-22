@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { crearAnimal, type Animal } from '@/db/animales';
+import { anularConsumos, consumirInsumo, type ConsumoInput } from '@/db/insumos';
 import type { Sexo } from '@/lib/domain';
 import {
   alertasDe,
@@ -12,6 +13,7 @@ import {
   type EventoRepro,
   type TipoRepro,
 } from '@/lib/reproduccion';
+import { transaccion } from '@/db/transaccion';
 
 const now = () => new Date().toISOString();
 const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
@@ -34,12 +36,18 @@ export type CriaInput = { arete: string; nombre: string | null; sexo: Sexo; peso
  * En un parto con cría viva, crea la cría (con madre, padre, fecha y potrero) en la misma transacción,
  * y si la madre era novilla pasa a vaca.
  */
-export async function crearEventoRepro(db: SQLiteDatabase, input: EventoReproInput, cria?: CriaInput) {
+export async function crearEventoRepro(
+  db: SQLiteDatabase,
+  input: EventoReproInput,
+  cria?: CriaInput,
+  /** Pajilla del inventario usada en una inseminación. */
+  consumo?: ConsumoInput | null
+) {
   const id = randomUUID();
   const ts = now();
   let criaId: string | null = null;
 
-  await db.withExclusiveTransactionAsync(async (txn) => {
+  await transaccion(db, async (txn) => {
     if (input.tipo === 'parto') {
       const madre = await txn.getFirstAsync<Animal>('SELECT * FROM animales WHERE id = ?', input.animal_id);
       if (cria && madre) {
@@ -92,6 +100,7 @@ export async function crearEventoRepro(db: SQLiteDatabase, input: EventoReproInp
       ts,
       ts
     );
+    if (consumo) await consumirInsumo(txn, { ...consumo, fecha: input.fecha, origen: 'reproduccion', origen_id: id });
   });
 
   return { id, criaId };
@@ -100,7 +109,10 @@ export async function crearEventoRepro(db: SQLiteDatabase, input: EventoReproInp
 /** Borrado lógico. La cría de un parto NO se borra (es un animal real). */
 export async function eliminarEventoRepro(db: SQLiteDatabase, id: string) {
   const ts = now();
-  await db.runAsync('UPDATE reproduccion_eventos SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);
+  await transaccion(db, async (txn) => {
+    await txn.runAsync('UPDATE reproduccion_eventos SET deleted_at = ?, updated_at = ? WHERE id = ?', ts, ts, id);
+    await anularConsumos(txn, 'reproduccion', id);
+  });
 }
 
 export async function eventosDeAnimal(db: SQLiteDatabase, animalId: string) {

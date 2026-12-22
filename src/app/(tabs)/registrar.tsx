@@ -22,7 +22,7 @@ export default function RegistrarScreen() {
       icon: 'paw',
       modulo: 'animales',
       title: 'Nuevo animal',
-      subtitle: 'Con fotos y genealogía',
+      subtitle: 'Solo el arete y el tipo',
       onPress: () => router.push('/animal/nuevo'),
     },
     {
@@ -81,7 +81,7 @@ export default function RegistrarScreen() {
       <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg, paddingBottom: 32 }}>
         <Aparecer>
           <View style={{ gap: 2 }}>
-            <Text variant="title">Registro rápido</Text>
+            <Text variant="title">Anotar</Text>
             <Text muted>¿Qué quieres anotar hoy?</Text>
           </View>
         </Aparecer>

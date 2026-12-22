@@ -45,7 +45,14 @@ export async function tomarFotos(origen: 'camara' | 'galeria'): Promise<string[]
   const res =
     origen === 'camara'
       ? await ImagePicker.launchCameraAsync(opciones)
-      : await ImagePicker.launchImageLibraryAsync({ ...opciones, allowsMultipleSelection: true, selectionLimit: 6 });
+      : await ImagePicker.launchImageLibraryAsync({
+          ...opciones,
+          allowsMultipleSelection: true,
+          selectionLimit: 6,
+          // Android: abre el selector de archivos del celular (con acceso a la Galería)
+          // en lugar del selector de fotos de Google.
+          legacy: true,
+        });
   if (res.canceled) return [];
 
   const archivos: string[] = [];
@@ -90,3 +97,28 @@ export async function escribirFotosBase64(fotos: Record<string, string>) {
   }
   return n;
 }
+
+/** Contenido de una foto (para subirla a la nube). null si el archivo no está en este celular. */
+export async function leerFoto(archivo: string): Promise<ArrayBuffer | null> {
+  const f = new File(carpetaFotos(), archivo);
+  return f.exists ? f.arrayBuffer() : null;
+}
+
+/** Descarga una foto de la nube a la carpeta de fotos, si aún no está. */
+export async function descargarFoto(url: string, archivo: string) {
+  if (!/^[\w-]+\.jpg$/.test(archivo)) return;
+  const f = new File(carpetaFotos(), archivo);
+  if (f.exists) return;
+  await File.downloadFileAsync(url, f);
+}
+
+/** URI para mostrar una foto. En el celular el archivo está guardado localmente. */
+export function useFotoUri(archivo: string): string | null {
+  return fotoUri(archivo);
+}
+
+/** En el celular no hace nada (en el navegador libera la foto pendiente de subir). */
+export function fotoSubida(_archivo: string) {}
+
+/** En el celular no hace nada (en el navegador indica de qué finca pedir las fotos). */
+export function usarFincaFotos(_fincaId: string) {}

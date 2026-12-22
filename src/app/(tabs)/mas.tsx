@@ -3,17 +3,32 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AjustesActualizaciones } from '@/components/actualizaciones';
 import { AjustesNotificaciones } from '@/components/ajustes-notificaciones';
 import { GradientBackground } from '@/components/gradient';
+import { AjusteLetra } from '@/components/preferencias';
 import { Aparecer, Card, IconBadge, SectionHeader, Text, type IconName } from '@/components/ui';
 import { CONFIG_NOMBRE_FINCA, getConfig, setConfig } from '@/db/respaldo';
 import { Fonts, Radius, Spacing, useTheme, type Modulo } from '@/theme';
 
-type Ruta = '/leche' | '/sanidad' | '/reproduccion' | '/respaldo' | '/pesajes' | '/movimientos' | '/finanzas' | '/tablero' | '/reportes';
+const EN_WEB = Platform.OS === 'web';
+
+type Ruta =
+  | '/leche'
+  | '/sanidad'
+  | '/reproduccion'
+  | '/respaldo'
+  | '/cuenta'
+  | '/pesajes'
+  | '/movimientos'
+  | '/finanzas'
+  | '/tablero'
+  | '/reportes'
+  | '/potreros'
+  | '/insumos';
 
 function Opcion({
   icon,
@@ -60,7 +75,7 @@ function Opcion({
         <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       ) : (
         <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: Radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text variant="caption" muted style={{ fontSize: 11 }}>
+          <Text variant="caption" muted>
             Pronto
           </Text>
         </View>
@@ -106,7 +121,7 @@ export default function MasScreen() {
               color="#FFFFFF"
               style={{ position: 'absolute', right: -24, bottom: -30, opacity: 0.08, transform: [{ rotate: '20deg' }] }}
             />
-            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+            <Text variant="caption" color="#FFFFFF">
               Mi finca
             </Text>
             {editando ? (
@@ -148,16 +163,21 @@ export default function MasScreen() {
                 <Text color="#FFFFFF" style={{ fontFamily: Fonts.extrabold, fontSize: 26, flexShrink: 1 }} numberOfLines={2}>
                   {finca || 'Ponle nombre a tu finca'}
                 </Text>
-                <Ionicons name="create-outline" size={20} color="#FFFFFF" style={{ opacity: 0.85 }} />
+                <Ionicons name="create-outline" size={20} color="#FFFFFF" />
               </Pressable>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="cloud-offline" size={14} color="#FFFFFF" style={{ opacity: 0.85 }} />
-              <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
-                Funciona sin internet · datos guardados en este celular
+              <Ionicons name={EN_WEB ? 'cloud' : 'cloud-offline'} size={14} color="#FFFFFF" />
+              <Text variant="caption" color="#FFFFFF">
+                {EN_WEB ? 'En el computador · se sincroniza con el celular' : 'Funciona sin internet · datos guardados en este celular'}
               </Text>
             </View>
           </View>
+        </Aparecer>
+
+        {/* ---------- Letra ---------- */}
+        <Aparecer index={2}>
+          <AjusteLetra />
         </Aparecer>
 
         {/* ---------- Módulos ---------- */}
@@ -178,8 +198,9 @@ export default function MasScreen() {
               title="Movimientos"
               subtitle="Ventas, compras, muertes y traslados"
               href="/movimientos"
-              ultima
             />
+            <Opcion icon="map" modulo="potreros" title="Potreros" subtitle="Rotación, descanso, carga y labores" href="/potreros" />
+            <Opcion icon="cube" modulo="insumos" title="Insumos" subtitle="Vacunas, medicamentos, sal, concentrado y pajillas" href="/insumos" ultima />
           </Card>
         </Aparecer>
 
@@ -189,29 +210,32 @@ export default function MasScreen() {
         <Aparecer index={5}>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             <Opcion icon="document-text" modulo="movimientos" title="Reportes PDF" subtitle="Informe mensual, inventario, sanitario, hoja de vida" href="/reportes" />
-            <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
+            <Opcion
+              icon="cloud"
+              modulo="animales"
+              title="Cuenta y nube"
+              subtitle={EN_WEB ? 'Entrar y sincronizar con el celular' : 'Sincroniza para ver y cambiar tus datos desde el computador'}
+              href="/cuenta"
+              ultima={EN_WEB}
+            />
+            {!EN_WEB && (
+              <Opcion icon="cloud-upload" modulo="animales" title="Copia de seguridad" subtitle="Guardar y restaurar tus datos" href="/respaldo" ultima />
+            )}
           </Card>
         </Aparecer>
 
-        <Aparecer index={6}>
-          <SectionHeader title="Notificaciones" />
-        </Aparecer>
-        <Aparecer index={6}>
-          <AjustesNotificaciones />
-        </Aparecer>
-        <Aparecer index={6}>
-          <AjustesActualizaciones />
-        </Aparecer>
+        {/* Sin animación de entrada: estas tarjetas cambian de alto al cargar y, si se animan
+            mientras crecen, en Android pueden quedar montadas sobre la siguiente. */}
+        {/* Recordatorios y actualizaciones son del celular. */}
+        {!EN_WEB && (
+          <>
+            <SectionHeader title="Recordatorios" />
+            <AjustesNotificaciones />
 
-        <Aparecer index={7}>
-          <SectionHeader title="Próximamente" />
-        </Aparecer>
-        <Aparecer index={7}>
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Opcion icon="map" title="Potreros" subtitle="Rotación y ocupación" />
-            <Opcion icon="cube" title="Insumos" subtitle="Inventario de vacunas, sal, concentrado" ultima />
-          </Card>
-        </Aparecer>
+            <SectionHeader title="Versión de la app" />
+            <AjustesActualizaciones />
+          </>
+        )}
 
         <Text variant="caption" muted style={{ textAlign: 'center', marginTop: Spacing.sm }}>
           Ganadería · versión {Constants.expoConfig?.version ?? '1.0.0'}

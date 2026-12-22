@@ -8,7 +8,7 @@ import { actualizarAnimal, AreteDuplicadoError, obtenerAnimal, type AnimalInput 
 import { agregarFotos, eliminarFoto, fotosDeAnimal, type Foto } from '@/db/fotos';
 
 export default function EditarAnimalScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, completar } = useLocalSearchParams<{ id: string; completar?: string }>();
   const db = useSQLiteContext();
   const [initial, setInitial] = useState<AnimalInput | null | undefined>(undefined);
   const [fotos, setFotos] = useState<Foto[]>([]);
@@ -38,6 +38,7 @@ export default function EditarAnimalScreen() {
     <AnimalForm
       initial={initial}
       editingId={id}
+      abrirMasDatos={completar === '1'}
       fotosIniciales={fotos}
       submitLabel="Guardar cambios"
       onSubmit={async (data, cambios) => {

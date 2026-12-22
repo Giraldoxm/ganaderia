@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text as RNText,
   TextInput,
   View,
@@ -16,7 +17,7 @@ import {
 
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Fonts, Radius, Spacing, TouchMin, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, TouchMin, useEscala, useTheme } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -24,14 +25,32 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type Variant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption';
 
+/**
+ * Tamaños pensados para personas mayores: nada por debajo de 15. Con "Letra grande" todo se
+ * multiplica por ESCALA_GRANDE; además se respeta (con tope) el tamaño de letra del celular.
+ */
 const variants: Record<Variant, TextStyle> = {
-  display: { fontFamily: Fonts.extrabold, fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-  title: { fontFamily: Fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.3 },
-  heading: { fontFamily: Fonts.bold, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 22 },
-  label: { fontFamily: Fonts.semibold, fontSize: 14, lineHeight: 18 },
-  caption: { fontFamily: Fonts.medium, fontSize: 13, lineHeight: 18 },
+  display: { fontFamily: Fonts.extrabold, fontSize: 36, lineHeight: 42, letterSpacing: -0.5 },
+  title: { fontFamily: Fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.3 },
+  heading: { fontFamily: Fonts.bold, fontSize: 20, lineHeight: 26 },
+  body: { fontFamily: Fonts.medium, fontSize: 18, lineHeight: 25 },
+  label: { fontFamily: Fonts.semibold, fontSize: 16, lineHeight: 21 },
+  caption: { fontFamily: Fonts.medium, fontSize: 15, lineHeight: 20 },
 };
+
+/** Tope al agrandado del sistema, para que la letra grande del celular no rompa las pantallas. */
+export const MAX_ESCALA_SISTEMA = 1.4;
+
+/** Aplica la escala de letra elegida en la app a un estilo de texto. */
+export function escalarTexto<T extends TextStyle>(style: StyleProp<T>, escala: number): TextStyle {
+  const flat: TextStyle = StyleSheet.flatten(style) ?? {};
+  if (escala === 1) return flat;
+  return {
+    ...flat,
+    ...(flat.fontSize ? { fontSize: Math.round(flat.fontSize * escala) } : null),
+    ...(flat.lineHeight ? { lineHeight: Math.round(flat.lineHeight * escala) } : null),
+  };
+}
 
 export function Text({
   variant = 'body',
@@ -41,10 +60,12 @@ export function Text({
   ...props
 }: TextProps & { variant?: Variant; muted?: boolean; color?: string }) {
   const { colors } = useTheme();
+  const escala = useEscala();
   return (
     <RNText
+      maxFontSizeMultiplier={MAX_ESCALA_SISTEMA}
       {...props}
-      style={[variants[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}
+      style={escalarTexto([variants[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style], escala)}
     />
   );
 }
@@ -104,7 +125,7 @@ export function Button({
       ) : (
         <>
           {icon && <Ionicons name={icon} size={20} color={palette.fg} />}
-          <Text variant="label" color={palette.fg} style={{ fontSize: 16 }}>
+          <Text variant="label" color={palette.fg} style={{ fontSize: 18, lineHeight: 24 }}>
             {title}
           </Text>
         </>
@@ -193,11 +214,13 @@ export function Field({
 
 export function Input({ style, invalid, ...props }: TextInputProps & { invalid?: boolean }) {
   const { colors } = useTheme();
+  const escala = useEscala();
   return (
     <TextInput
       placeholderTextColor={colors.textMuted}
+      maxFontSizeMultiplier={MAX_ESCALA_SISTEMA}
       {...props}
-      style={[
+      style={escalarTexto([
         {
           minHeight: TouchMin,
           borderRadius: Radius.md,
@@ -208,11 +231,11 @@ export function Input({ style, invalid, ...props }: TextInputProps & { invalid?:
           paddingVertical: Spacing.md,
           color: colors.text,
           fontFamily: Fonts.medium,
-          fontSize: 17,
+          fontSize: 18,
         },
         props.multiline && { minHeight: 96, textAlignVertical: 'top' },
         style,
-      ]}
+      ], escala)}
     />
   );
 }
@@ -238,7 +261,7 @@ export function Chip({
     <Pressable
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 44,
+        minHeight: 48,
         paddingHorizontal: Spacing.lg,
         borderRadius: Radius.pill,
         borderWidth: 1.5,
@@ -290,6 +313,54 @@ export function ChipGroup<T extends string>({
     );
   }
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>{chips}</View>;
+}
+
+/* ---------- Botón chico ---------- */
+
+/**
+ * Acción secundaria visible (en lugar de un enlace de texto): "Registrar", "Ver todas", "Probar"…
+ * Tiene fondo y alto suficiente para tocarla sin buscarla.
+ */
+export function BotonChico({
+  title,
+  icon,
+  onPress,
+  disabled,
+  loading,
+}: {
+  title: string;
+  icon?: IconName;
+  onPress?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      hitSlop={6}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        paddingHorizontal: Spacing.md,
+        borderRadius: Radius.pill,
+        backgroundColor: pressed ? colors.surfaceAlt : colors.primarySoft,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        opacity: disabled ? 0.5 : 1,
+      })}>
+      {loading ? (
+        <ActivityIndicator size="small" color={colors.onPrimarySoft} />
+      ) : (
+        icon && <Ionicons name={icon} size={20} color={colors.onPrimarySoft} />
+      )}
+      <Text variant="label" color={colors.onPrimarySoft}>
+        {title}
+      </Text>
+    </Pressable>
+  );
 }
 
 /* ---------- Estado vacío ---------- */

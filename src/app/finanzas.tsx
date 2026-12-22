@@ -69,13 +69,13 @@ export default function FinanzasScreen() {
             style={{ position: 'absolute', right: -30, top: -20, opacity: 0.08, transform: [{ rotate: '-15deg' }] }}
           />
           <View>
-            <Text variant="label" color="#FFFFFF" style={{ opacity: 0.85 }}>
+            <Text variant="label" color="#FFFFFF">
               Balance del mes
             </Text>
             <Text color="#FFFFFF" style={{ fontFamily: Fonts.extrabold, fontSize: 36, lineHeight: 44 }} numberOfLines={1} adjustsFontSizeToFit>
               {r ? conSigno(r.balance) : '—'}
             </Text>
-            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.85 }}>
+            <Text variant="caption" color="#FFFFFF">
               {r && r.balance >= 0 ? 'La finca está dejando ganancia' : 'Los gastos superan los ingresos'}
             </Text>
           </View>
@@ -114,7 +114,7 @@ export default function FinanzasScreen() {
               <Text variant="label">Fija el precio del litro de leche</Text>
               <Text variant="caption">Así la app calcula sola cuánto te deja la leche cada mes.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.onAccent} />
+            <Ionicons name="chevron-forward" size={20} color={colors.onAccentSoft} />
           </Card>
         ) : (
           <Card style={{ gap: Spacing.md }}>

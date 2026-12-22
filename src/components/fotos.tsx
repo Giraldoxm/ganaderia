@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FotoImagen } from '@/components/foto-imagen';
 import { Text } from '@/components/ui';
-import { fotoUri, PermisoDenegadoError, tomarFotos } from '@/lib/fotos-archivos';
+import { PermisoDenegadoError, tomarFotos } from '@/lib/fotos-archivos';
 import { Radius, Spacing, useTheme } from '@/theme';
 
 export type FotoItem = { key: string; archivo: string; principal?: boolean };
@@ -60,8 +60,8 @@ export function BotonesAgregarFoto({ onAgregadas }: { onAgregadas: (archivos: st
 
   return (
     <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-      {boton('camara', 'camera', 'Tomar foto')}
-      {boton('galeria', 'images', 'Galería')}
+      {Platform.OS !== 'web' && boton('camara', 'camera', 'Tomar foto')}
+      {boton('galeria', 'images', Platform.OS === 'web' ? 'Elegir fotos del computador' : 'Galería')}
     </View>
   );
 }
@@ -84,8 +84,8 @@ export function MiniaturasFotos({
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.sm, paddingTop: 8, paddingRight: 8 }}>
       {fotos.map((f, i) => (
         <Pressable key={f.key} onPress={() => onPress?.(i)}>
-          <Image
-            source={{ uri: fotoUri(f.archivo) }}
+          <FotoImagen
+            archivo={f.archivo}
             style={{ width: size, height: size, borderRadius: Radius.md, backgroundColor: colors.surfaceAlt }}
             contentFit="cover"
             transition={150}
@@ -101,7 +101,7 @@ export function MiniaturasFotos({
                 paddingHorizontal: 6,
                 paddingVertical: 2,
               }}>
-              <Text variant="caption" color="#fff" style={{ fontSize: 11 }}>
+              <Text variant="caption" color="#fff" style={{ fontSize: 13 }}>
                 Principal
               </Text>
             </View>
@@ -181,7 +181,7 @@ export function VisorFotos({
           </Pressable>
         </View>
         {foto && (
-          <Image source={{ uri: fotoUri(foto.archivo) }} style={{ flex: 1 }} contentFit="contain" transition={150} />
+          <FotoImagen archivo={foto.archivo} style={{ flex: 1 }} contentFit="contain" transition={150} />
         )}
         {foto && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-around', padding: Spacing.md }}>

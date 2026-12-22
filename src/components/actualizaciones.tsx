@@ -2,9 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
-import { Card, IconBadge, Text } from '@/components/ui';
+import { Card, IconBadge, Text, BotonChico } from '@/components/ui';
 import { formatDate, toISODate } from '@/lib/domain';
 import { Spacing, useTheme } from '@/theme';
 
@@ -22,7 +22,7 @@ function versionInstalada() {
 
 /** Ajustes en Más: versión instalada y botón para buscar. */
 export function AjustesActualizaciones() {
-  const { colors, modulos } = useTheme();
+  const { modulos } = useTheme();
   const [estado, setEstado] = useState<'libre' | 'buscando' | 'descargando'>('libre');
 
   const buscar = async () => {
@@ -54,23 +54,19 @@ export function AjustesActualizaciones() {
     <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.lg }}>
       <IconBadge name="cloud-download" color={modulos.leche.color} background={modulos.leche.soft} />
       <View style={{ flex: 1 }}>
-        <Text variant="label" style={{ fontSize: 16 }}>
+        <Text variant="label">
           Actualizaciones
         </Text>
         <Text variant="caption" muted>
           {versionInstalada()}
         </Text>
       </View>
-      <Pressable onPress={buscar} disabled={estado !== 'libre'} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {estado === 'libre' ? (
-          <Ionicons name="refresh" size={16} color={colors.primary} />
-        ) : (
-          <ActivityIndicator size="small" color={colors.primary} />
-        )}
-        <Text variant="label" color={colors.primary}>
-          {estado === 'buscando' ? 'Buscando…' : estado === 'descargando' ? 'Descargando…' : 'Buscar'}
-        </Text>
-      </Pressable>
+      <BotonChico
+        icon="refresh"
+        loading={estado !== 'libre'}
+        title={estado === 'buscando' ? 'Buscando…' : estado === 'descargando' ? 'Descargando…' : 'Buscar'}
+        onPress={buscar}
+      />
     </Card>
   );
 }
